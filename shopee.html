@@ -1037,7 +1037,7 @@
 
                         let idxNoOrder = 0;
                         let idxWaktuKirim = 6;
-                        let idxWaktuDibuat = 8;
+                        let idxWaktuDibuat = toko.id === 'fileSPM' ? 11 : 9;
                         let idxGudang = -1;
 
                         headers.forEach((h, idx) => {
@@ -1050,9 +1050,6 @@
                             if (h.includes('harus dikirimkan sebelum') || h.includes('dikirim sebelum') || h.includes('deadline') || h.includes('waktu kirim')) {
                                 idxWaktuKirim = idx;
                             }
-                            if (h.includes('waktu pesanan dibuat') || h.includes('pesanan dibuat') || h.includes('tanggal pesan') || h.includes('created at')) {
-                                idxWaktuDibuat = idx;
-                            }
                         });
 
                         if (idxGudang === -1) {
@@ -1061,6 +1058,8 @@
 
                         for (let i = 1; i < dataBaru.length; i++) {
                             const row = dataBaru[i];
+                            if (String(row[1] || '').trim() !== 'Perlu Dikirim') continue;
+
                             const noOrder = normalizeShopeeOrder(row[idxNoOrder]);
 
                             if (noOrder && !dictOrderShopee.has(noOrder)) {
