@@ -789,6 +789,8 @@
             const row = dataBaru[i];
 	    if (!row) continue;
 
+            if (String(row[1] || '').trim() !== 'Perlu Dikirim') continue;
+
             const noOrder = bersihkanOrder(row[0]); // Kolom A
 
             if (noOrder && !dictOrderTikTok.has(noOrder)) {
