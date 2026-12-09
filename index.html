@@ -1,275 +1,1440 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Menu Cek Order - Internal</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #0f172a;
-            color: #f8fafc;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            isolation: isolate;
-        }
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            background:
-                linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.7)),
-                url("./Pola Batik Ornamen Emas Mewah.png") center center / 100% auto no-repeat;
-            filter: blur(1.5px);
-            opacity: 0.8;
-            pointer-events: none;
-        }
-        /* Pembungkus agar kotak dan copyright tersusun rapi dari atas ke bawah di tengah */
-        .wrapper {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 100%;
-            max-width: 450px;
-        }
-        .container {
-            text-align: center;
-            background-color: #ffffffcb;
-            border: 1px solid #e2e8f0c7;
-            padding: 40px;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-            width: 100%;
-            box-sizing: border-box;
-        }
-        /* Style untuk 3 logo di atas judul */
-        .logo-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: clamp(12px, 4vw, 24px);
-            margin-bottom: 20px;
-        }
-        .logo-container i {
-            font-size: clamp(2.25rem, 9vw, 2.8rem);
-        }
-        /* Mengatur ukuran gambar logo Yogya Online */
-        .logo-container img {
-            width: clamp(88px, 30vw, 120px);
-            height: clamp(88px, 30vw, 120px);
-            object-fit: contain;
-            border-radius: 8px;
-        }
-        .logo-container i,
-        .logo-container img {
-            transition: transform 0.25s ease, filter 0.25s ease;
-        }
-        .logo-container i:hover,
-        .logo-container img:hover {
-            transform: translateY(-6px) scale(1.1);
-            filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.4));
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .logo-container i,
-            .logo-container img {
-                transition: none;
-            }
-        }
-        .fa-shopee {
-            color: #ee4d2d; /* Warna Oranye Shopee */
-        }
-        .fa-tiktok {
-            color: #25f4ee; /* Warna Cyan TikTok */
-        }
-        h1 {
-            color: #e65100;
-            margin-bottom: 10px;
-            font-size: 1.5rem;
-        }
-        .container p {
-            color: #475569;
-        }
-        p {
-            color: #94a3b8;
-            font-size: 0.9rem;
-            margin-bottom: 30px;
-        }
-        .btn-group {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-        .btn {
-            display: block;
-            background: linear-gradient(135deg, #fe5722, #ff6600);
-            color: white;
-            text-decoration: none;
-            padding: 15px;
-            font-size: 1rem;
-            font-weight: bold;
-            border-radius: 8px;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 10px rgba(255, 102, 0, 0.3);
-        }
-        .btn:hover {
-            opacity: 0.9;
-            transform: translateY(-2px);
-        }
-        .btn-tiktok {
-            background: linear-gradient(135deg, #010101, #25f4ee);
-            color: #fff;
-            box-shadow: 0 4px 10px rgba(37, 244, 238, 0.2);
-        }
-        /* Style untuk Copyright di bawah kotak persis */
-        .footer-copyright {
-            margin-top: 20px;
-            text-align: center;
-            color: #94a3b8;
-            font-size: 0.85rem;
-            width: 100%;
-        }
-        .footer-copyright a {
-            color: #00a2ff;
-            text-decoration: none;
-        }
-        .footer-copyright a:hover {
-            text-decoration: underline;
-        }
-        .modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.75);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            backdrop-filter: blur(4px);
-        }
-        .modal.show {
-            display: flex;
-        }
-        .modal-card {
-            width: min(92vw, 360px);
-            background: #111827;
-            border: 1px solid #334155;
-            border-radius: 14px;
-            padding: 24px;
-            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
-        }
-        .modal-card h2 {
-            margin: 0 0 12px;
-            color: #ffb366;
-            text-align: center;
-        }
-        .modal-card label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 0.85rem;
-            color: #cbd5e1;
-        }
-        .modal-card input {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 11px 12px;
-            border-radius: 8px;
-            border: 1px solid #475569;
-            background: #0f172a;
-            color: white;
-            margin-bottom: 14px;
-        }
-        .modal-btn {
-            width: 100%;
-            border: none;
-            border-radius: 8px;
-            background: linear-gradient(135deg, #fe5722, #ff6600);
-            color: white;
-            font-weight: 700;
-            padding: 12px;
-            cursor: pointer;
-        }
-        .login-message {
-            min-height: 20px;
-            margin: 10px 0 0;
-            font-size: 0.8rem;
-            text-align: center;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Menu Cek Order - Internal</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* =========================================
+   1. BACKGROUND MIDNIGHT SLATE - KODE 2
+========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(
+        -45deg,
+        #090d16,
+        #0f172a,
+        #1e1b4b,
+        #0d2035,
+        #0b1324
+    );
+    background-size: 350% 350%;
+    animation: midnightGradientFlow var(--bg-speed, 14s) ease-in-out infinite;
+    color: #f8fafc;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    position: relative;
+    isolation: isolate;
+    overflow-x: hidden;
+}
+
+@keyframes midnightGradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+body.anim-paused {
+    animation-play-state: paused;
+}
+
+/* =========================================
+   2. AMBIENT GLOW
+========================================= */
+
+.ambient-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.42;
+    transition: background 0.8s ease;
+}
+
+.orb-1 {
+    width: 440px;
+    height: 440px;
+    top: 5%;
+    left: 10%;
+    background: radial-gradient(
+        circle,
+        rgba(59, 130, 246, 0.5),
+        transparent 70%
+    );
+    animation: floatOrb1 16s ease-in-out infinite alternate;
+}
+
+.orb-2 {
+    width: 460px;
+    height: 460px;
+    bottom: 5%;
+    right: 10%;
+    background: radial-gradient(
+        circle,
+        rgba(99, 102, 241, 0.48),
+        transparent 70%
+    );
+    animation: floatOrb2 18s ease-in-out infinite alternate;
+}
+
+@keyframes floatOrb1 {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(80px, 50px) scale(1.15); }
+}
+
+@keyframes floatOrb2 {
+    0% { transform: translate(0, 0) scale(1.08); }
+    100% { transform: translate(-90px, -60px) scale(0.95); }
+}
+
+/* WARNA AMBIENT TRI-WARNA */
+
+body.mode-yogya-tri .orb-1 {
+    background: radial-gradient(
+        circle,
+        rgba(250, 204, 21, 0.28),
+        transparent 70%
+    );
+}
+
+body.mode-yogya-tri .orb-2 {
+    background: radial-gradient(
+        circle,
+        rgba(22, 163, 74, 0.28),
+        transparent 70%
+    );
+}
+
+/* =========================================
+   3. ANIMASI GARIS CAHAYA HURUF Y
+========================================= */
+
+.y-beam-backdrop {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.y-beam-svg {
+    width: min(94vw, 760px);
+    height: min(94vh, 760px);
+    overflow: visible;
+    filter: drop-shadow(
+        0 0 18px rgba(56, 189, 248, 0.28)
+    );
+    transition: filter 0.5s ease;
+}
+
+body.mode-yogya-tri .y-beam-svg {
+    filter: drop-shadow(
+        0 0 20px rgba(250, 204, 21, 0.24)
+    );
+}
+
+/* =========================================
+   4. DASHBOARD CARD - GLASSMORPHISM GELAP
+========================================= */
+
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 450px;
+    position: relative;
+    z-index: 2;
+}
+
+.container {
+    text-align: center;
+
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+    border: 1px solid rgba(96, 165, 250, 0.26);
+    padding: 40px;
+    border-radius: 22px;
+
+    box-shadow:
+        0 25px 55px -12px rgba(0, 0, 0, 0.72),
+        0 0 30px -5px rgba(56, 189, 248, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+    width: 100%;
+    box-sizing: border-box;
+
+    transition: border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+body.mode-yogya-tri .container {
+    border-color: rgba(250, 204, 21, 0.26);
+
+    box-shadow:
+        0 25px 55px -12px rgba(0, 0, 0, 0.72),
+        0 0 30px -5px rgba(250, 204, 21, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* =========================================
+   5. LOGO ASLI KODE 1 - TIDAK DIUBAH
+========================================= */
+
+.logo-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(12px, 4vw, 24px);
+    margin-bottom: 20px;
+}
+
+.logo-container i {
+    font-size: clamp(2.25rem, 9vw, 2.8rem);
+}
+
+.logo-container img {
+    width: clamp(88px, 30vw, 120px);
+    height: clamp(88px, 30vw, 120px);
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.logo-container i,
+.logo-container img {
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.logo-container i:hover,
+.logo-container img:hover {
+    transform: translateY(-6px) scale(1.1);
+    filter: drop-shadow(
+        0 8px 8px rgba(0, 0, 0, 0.4)
+    );
+}
+
+.fa-shopee {
+    color: #ee4d2d;
+}
+
+.fa-tiktok {
+    color: #25f4ee;
+}
+
+/* =========================================
+   6. TEKS DAN TOMBOL ASLI KODE 1
+========================================= */
+
+h1 {
+    color: #e65100;
+    margin-bottom: 10px;
+    font-size: 1.5rem;
+}
+
+.container p {
+    color: #cbd5e1;
+}
+
+p {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    margin-bottom: 30px;
+}
+
+.btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.btn {
+    display: block;
+    background: linear-gradient(135deg, #fe5722, #ff6600);
+    color: white;
+    text-decoration: none;
+    padding: 15px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 10px rgba(255, 102, 0, 0.3);
+}
+
+.btn:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+}
+
+.btn-tiktok {
+    background: linear-gradient(135deg, #010101, #25f4ee);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(37, 244, 238, 0.2);
+}
+
+/* =========================================
+   7. FOOTER
+========================================= */
+
+.footer-copyright {
+    margin-top: 20px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    width: 100%;
+}
+
+.footer-copyright a {
+    color: #3b82f6;
+    text-decoration: none;
+}
+
+.footer-copyright a:hover {
+    text-decoration: underline;
+}
+
+/* =========================================
+   8. LOGIN MODAL ASLI KODE 1
+========================================= */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-card {
+    width: min(92vw, 360px);
+    background: #111827;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+}
+
+.modal-card h2 {
+    margin: 0 0 12px;
+    color: #ffb366;
+    text-align: center;
+}
+
+.modal-card label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+}
+
+.modal-card input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: white;
+    margin-bottom: 14px;
+}
+
+.modal-btn {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #fe5722, #ff6600);
+    color: white;
+    font-weight: 700;
+    padding: 12px;
+    cursor: pointer;
+}
+
+.login-message {
+    min-height: 20px;
+    margin: 10px 0 0;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+/* =========================================
+   9. TOMBOL SETTING KANAN BAWAH
+========================================= */
+
+.settings-trigger {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(15,23,42,0.9);
+    backdrop-filter: blur(14px);
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 900;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    transition: all 0.25s ease;
+}
+
+.settings-trigger:hover {
+    transform: rotate(45deg) scale(1.08);
+    background: #1e3a8a;
+    border-color: #60a5fa;
+}
+
+/* =========================================
+   10. PANEL PENGATURAN
+========================================= */
+
+.settings-panel {
+    position: fixed;
+    right: 22px;
+    bottom: 84px;
+    width: min(340px, calc(100vw - 32px));
+    padding: 20px;
+    background: rgba(15,23,42,0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(96,165,250,0.3);
+    border-radius: 18px;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.55);
+    z-index: 900;
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px) scale(0.97);
+    transform-origin: bottom right;
+    transition: all 0.25s ease;
+}
+
+.settings-panel.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.settings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.settings-header h3 {
+    color: white;
+    font-size: 16px;
+    margin: 0;
+}
+
+.settings-close {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.settings-close:hover {
+    color: white;
+}
+
+.setting-section {
+    margin-bottom: 19px;
+}
+
+.setting-label {
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 9px;
+}
+
+.setting-options {
+    display: flex;
+    gap: 7px;
+}
+
+.setting-option {
+    flex: 1;
+    padding: 10px 5px;
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 9px;
+    background: rgba(255,255,255,0.04);
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.setting-option:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.setting-option.selected {
+    background: rgba(59,130,246,0.2);
+    border-color: #60a5fa;
+    color: #93c5fd;
+}
+
+.setting-option.selected.tri {
+    background: rgba(250,204,21,0.15);
+    border-color: #eab308;
+    color: #fde047;
+}
+
+.setting-description {
+    color: #64748b;
+    font-size: 10px;
+    margin: 7px 0 0;
+}
+
+.settings-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.settings-save {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg,#2563eb,#4f46e5);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.settings-save:hover {
+    filter: brightness(1.15);
+}
+
+.settings-cancel {
+    padding: 11px 13px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 9px;
+    background: transparent;
+    color: #cbd5e1;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.settings-status {
+    text-align: center;
+    font-size: 10px;
+    color: #64748b;
+    margin: 12px 0 0;
+}
+
+.settings-status.saved {
+    color: #4ade80;
+}
+
+/* =========================================
+   11. RESPONSIVE DAN AKSESIBILITAS
+========================================= */
+
+@media (max-width: 480px) {
+    body {
+        padding: 16px;
+    }
+
+    .container {
+        padding: 30px 24px;
+    }
+
+    .settings-trigger {
+        right: 15px;
+        bottom: 15px;
+    }
+
+    .settings-panel {
+        right: 15px;
+        bottom: 75px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body,
+    .orb,
+    .logo-container i,
+    .logo-container img,
+    .settings-panel {
+        animation: none;
+        transition: none;
+    }
+}
+</style>
 </head>
+
 <body>
+
+<!-- =========================================
+     BACKGROUND AMBIENT
+========================================= -->
+
+<div class="ambient-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+</div>
+
+<!-- =========================================
+     ANIMASI HURUF Y
+========================================= -->
+
+<div class="y-beam-backdrop" aria-hidden="true">
+
+<svg class="y-beam-svg"
+     viewBox="0 0 600 600"
+     fill="none"
+     xmlns="http://www.w3.org/2000/svg">
+
+<defs>
+
+    <linearGradient id="gradElectricBlue"
+                    x1="0%" y1="0%"
+                    x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="50%" stop-color="#60a5fa"/>
+        <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+
+    <linearGradient id="gradYogyaTri"
+                    x1="0%" y1="0%"
+                    x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#facc15"/>
+        <stop offset="50%" stop-color="#22c55e"/>
+        <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+
+    <filter id="neonGlow"
+            x="-30%" y="-30%"
+            width="160%" height="160%">
+        <feGaussianBlur stdDeviation="5.5" result="blur1"/>
+        <feGaussianBlur stdDeviation="12" result="blur2"/>
+        <feMerge>
+            <feMergeNode in="blur2"/>
+            <feMergeNode in="blur1"/>
+            <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+    </filter>
+
+</defs>
+
+<path id="yogya-y-ghost"
+      d="M 300 232
+         L 402 102
+         C 414 87 434 85 450 95
+         L 486 118
+         C 502 128 506 149 494 164
+         L 346 346
+         L 346 502
+         C 346 521 331 536 312 536
+         L 288 536
+         C 269 536 254 521 254 502
+         L 254 346
+         L 106 164
+         C 94 149 98 128 114 118
+         L 150 95
+         C 166 85 186 87 198 102
+         Z"
+      stroke="rgba(96,165,250,0.16)"
+      stroke-width="2.5"
+      stroke-linejoin="round"/>
+
+<path id="yogya-y-glow"
+      d="M 300 232
+         L 402 102
+         C 414 87 434 85 450 95
+         L 486 118
+         C 502 128 506 149 494 164
+         L 346 346
+         L 346 502
+         C 346 521 331 536 312 536
+         L 288 536
+         C 269 536 254 521 254 502
+         L 254 346
+         L 106 164
+         C 94 149 98 128 114 118
+         L 150 95
+         C 166 85 186 87 198 102
+         Z"
+      stroke="url(#gradElectricBlue)"
+      stroke-width="7"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      opacity="0.45"
+      filter="url(#neonGlow)"/>
+
+<path id="yogya-y-beam"
+      d="M 300 232
+         L 402 102
+         C 414 87 434 85 450 95
+         L 486 118
+         C 502 128 506 149 494 164
+         L 346 346
+         L 346 502
+         C 346 521 331 536 312 536
+         L 288 536
+         C 269 536 254 521 254 502
+         L 254 346
+         L 106 164
+         C 94 149 98 128 114 118
+         L 150 95
+         C 166 85 186 87 198 102
+         Z"
+      stroke="url(#gradElectricBlue)"
+      stroke-width="3.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      filter="url(#neonGlow)"/>
+
+<circle id="yogya-y-dot"
+        cx="300" cy="232"
+        r="5.5"
+        fill="#e0f2fe"
+        filter="url(#neonGlow)"/>
+
+</svg>
+</div>
+
+<!-- =========================================
+     DASHBOARD ASLI KODE 1
+========================================= -->
+
 <div class="wrapper">
+
     <div class="container">
-        <!-- 3 Logo di atas kotak (Kiri: Shopee, Tengah: Yogya Online, Kanan: TikTok) -->
+
+        <!-- LOGO ASLI TIDAK DIUBAH -->
+
         <div class="logo-container">
-            <i class="fa-solid fa-bag-shopping fa-shopee" title="Shopee"></i>
-            <img src="yogya-logo.png" alt="Yogya Online Logo" title="Yogya Online">
-            <i class="fa-brands fa-tiktok fa-tiktok" title="TikTok"></i>
+
+            <i class="fa-solid fa-bag-shopping fa-shopee"
+               title="Shopee"></i>
+
+            <img src="yogya-logo.png"
+                 alt="Yogya Online Logo"
+                 title="Yogya Online">
+
+            <i class="fa-brands fa-tiktok fa-tiktok"
+               title="TikTok"></i>
+
         </div>
-        
+
         <h1>Dashboard Cek Order</h1>
-        <p>Silakan pilih platform yang ingin Anda cek:</p>
+
+        <p>
+            Silakan pilih platform yang ingin Anda cek:
+        </p>
 
         <div class="btn-group">
-            <a href="shopee.html" class="btn">Buka Cek Order Shopee</a>
-            <a href="tiktok.html" class="btn btn-tiktok">Buka Cek Order TikTok</a>
+
+            <a href="shopee.html" class="btn">
+                Buka Cek Order Shopee
+            </a>
+
+            <a href="tiktok.html" class="btn btn-tiktok">
+                Buka Cek Order TikTok
+            </a>
+
         </div>
+
     </div>
 
     <div class="footer-copyright">
-        Copyright &copy; 2026 . <a href="https://www.instagram.com/moscovitzy/" target="_blank" rel="noopener noreferrer">Sholehudien Moscovitz</a>.
+        Copyright &copy; 2026 .
+        <a href="https://www.instagram.com/moscovitzy/"
+           target="_blank"
+           rel="noopener noreferrer">
+            Sholehudien Moscovitz
+        </a>.
     </div>
+
 </div>
+
+<!-- =========================================
+     TOMBOL SETTING KANAN BAWAH
+========================================= -->
+
+<button class="settings-trigger"
+        id="settingsTrigger"
+        type="button"
+        aria-label="Pengaturan tampilan"
+        aria-expanded="false"
+        title="Pengaturan Tampilan">
+
+    <i class="fa-solid fa-gear"></i>
+
+</button>
+
+<!-- =========================================
+     PANEL PENGATURAN VISUAL
+========================================= -->
+
+<div class="settings-panel"
+     id="settingsPanel"
+     aria-label="Pengaturan tampilan">
+
+    <div class="settings-header">
+
+        <h3>
+            <i class="fa-solid fa-sliders"></i>
+            Pengaturan Tampilan
+        </h3>
+
+        <button class="settings-close"
+                id="settingsClose"
+                type="button"
+                aria-label="Tutup pengaturan">
+            &times;
+        </button>
+
+    </div>
+
+    <!-- PILIHAN WARNA -->
+
+    <div class="setting-section">
+
+        <label class="setting-label">
+            <i class="fa-solid fa-palette"></i>
+            Warna Animasi Huruf Y
+        </label>
+
+        <div class="setting-options">
+
+            <button type="button"
+                    class="setting-option"
+                    data-color="blue">
+                <i class="fa-solid fa-circle"
+                   style="color:#60a5fa"></i>
+                Electric Blue
+            </button>
+
+            <button type="button"
+                    class="setting-option"
+                    data-color="tri">
+                <i class="fa-solid fa-circle"
+                   style="color:#22c55e"></i>
+                Tri-Warna
+            </button>
+
+        </div>
+
+        <p class="setting-description">
+            Pilih gradasi cahaya pada animasi Y Yogya.
+        </p>
+
+    </div>
+
+    <!-- PILIHAN KECEPATAN -->
+
+    <div class="setting-section">
+
+        <label class="setting-label">
+            <i class="fa-solid fa-gauge-high"></i>
+            Kecepatan Animasi
+        </label>
+
+        <div class="setting-options">
+
+            <button type="button"
+                    class="setting-option"
+                    data-speed="normal">
+                Normal
+            </button>
+
+            <button type="button"
+                    class="setting-option"
+                    data-speed="fast">
+                Cepat
+            </button>
+
+            <button type="button"
+                    class="setting-option"
+                    data-speed="pause">
+                Jeda
+            </button>
+
+        </div>
+
+        <p class="setting-description">
+            Mengatur kecepatan gradasi background dan garis Y.
+        </p>
+
+    </div>
+
+    <!-- DASHBOARD CARD TETAP GELAP -->
+
+    <div class="setting-section">
+
+        <label class="setting-label">
+            <i class="fa-solid fa-window-maximize"></i>
+            Dashboard Card
+        </label>
+
+        <div class="setting-options">
+            <button type="button"
+                    class="setting-option selected"
+                    disabled>
+                <i class="fa-solid fa-moon"></i>
+                Dark Glass
+            </button>
+        </div>
+
+        <p class="setting-description">
+            Tampilan gelap permanen. Logo dan isi dashboard tidak berubah.
+        </p>
+
+    </div>
+
+    <!-- TOMBOL SIMPAN -->
+
+    <div class="settings-actions">
+
+        <button class="settings-save"
+                id="settingsSave"
+                type="button">
+            <i class="fa-solid fa-lock"></i>
+            Simpan Pengaturan
+        </button>
+
+        <button class="settings-cancel"
+                id="settingsCancel"
+                type="button">
+            Batal
+        </button>
+
+    </div>
+
+    <p class="settings-status" id="settingsStatus">
+        Pengaturan tersimpan akan tetap aktif.
+    </p>
+
+</div>
+
+<!-- =========================================
+     LOGIN MODAL ASLI KODE 1
+========================================= -->
 
 <div id="loginModal" class="modal" aria-live="polite">
+
     <div class="modal-card">
+
         <h2>Login Akses Internal</h2>
-        <label for="passwordInput">Masukkan Password Bangg</label>
-        <input id="passwordInput" type="password" placeholder="Password Anda" />
-        <button id="loginBtn" class="modal-btn">Masuk</button>
+
+        <label for="passwordInput">
+            Masukkan Password Bangg
+        </label>
+
+        <input id="passwordInput"
+               type="password"
+               placeholder="Password Anda"
+               autocomplete="current-password">
+
+        <button id="loginBtn" class="modal-btn">
+            Masuk
+        </button>
+
         <p id="loginMessage" class="login-message"></p>
+
     </div>
+
 </div>
 
+<!-- =========================================
+     JAVASCRIPT
+========================================= -->
+
 <script>
-    const passwordBenar = 'jtgUF6GyNPQp';
-    const modal = document.getElementById('loginModal');
-    const passwordInput = document.getElementById('passwordInput');
-    const loginBtn = document.getElementById('loginBtn');
-    const loginMessage = document.getElementById('loginMessage');
 
-    function showAccessDenied() {
-        modal.classList.add('show');
-        loginMessage.textContent = 'Password salah wlee kacian :p';
-        loginMessage.style.color = '#fca5a5';
-        passwordInput.value = '';
-        passwordInput.focus();
+/* =========================================
+   A. MESIN ANIMASI HURUF Y
+========================================= */
+
+const beamPath = document.getElementById('yogya-y-beam');
+const glowPath = document.getElementById('yogya-y-glow');
+const ghostPath = document.getElementById('yogya-y-ghost');
+const headDot = document.getElementById('yogya-y-dot');
+
+let totalPathLength = beamPath.getTotalLength();
+let progress = 0;
+let speedMultiplier = 1;
+let lastTimestamp = null;
+
+const trailLength = totalPathLength * 0.42;
+const gapLength = totalPathLength - trailLength;
+
+[beamPath, glowPath].forEach(el => {
+    el.style.strokeDasharray = `${trailLength} ${gapLength}`;
+    el.style.strokeDashoffset = '0';
+});
+
+function animateYLoop(timestamp) {
+
+    if (!lastTimestamp) {
+        lastTimestamp = timestamp;
     }
 
-    function validatePassword() {
-        const passwordUser = passwordInput.value.trim();
-        if (passwordUser === passwordBenar) {
-            modal.classList.remove('show');
-            modal.style.display = 'none';
-            document.body.classList.add('authorized');
-            return;
-        }
-        showAccessDenied();
+    const deltaSeconds = (timestamp - lastTimestamp) / 1000;
+    lastTimestamp = timestamp;
+
+    if (speedMultiplier > 0 && totalPathLength > 0) {
+
+        const cycleDuration = 6.5 / speedMultiplier;
+
+        progress = (progress + deltaSeconds / cycleDuration) % 1;
+
+        const headDistance = progress * totalPathLength;
+
+        const dashOffset = -(
+            headDistance - trailLength
+        );
+
+        beamPath.style.strokeDashoffset = dashOffset;
+        glowPath.style.strokeDashoffset = dashOffset;
+
+        const point = beamPath.getPointAtLength(headDistance);
+
+        headDot.setAttribute('cx', point.x.toFixed(2));
+        headDot.setAttribute('cy', point.y.toFixed(2));
+
     }
 
-    loginBtn.addEventListener('click', validatePassword);
-    passwordInput.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter') {
-            validatePassword();
+    requestAnimationFrame(animateYLoop);
+}
+
+requestAnimationFrame(animateYLoop);
+
+
+/* =========================================
+   B. PENGATURAN WARNA ANIMASI
+========================================= */
+
+function setBeamColor(mode) {
+
+    const isTri = mode === 'tri';
+
+    document.body.classList.toggle('mode-yogya-tri', isTri);
+
+    const gradient = isTri
+        ? 'url(#gradYogyaTri)'
+        : 'url(#gradElectricBlue)';
+
+    beamPath.setAttribute('stroke', gradient);
+    glowPath.setAttribute('stroke', gradient);
+
+    ghostPath.setAttribute(
+        'stroke',
+        isTri
+            ? 'rgba(250,204,21,0.16)'
+            : 'rgba(96,165,250,0.16)'
+    );
+
+    headDot.setAttribute(
+        'fill',
+        isTri ? '#fef08a' : '#e0f2fe'
+    );
+
+}
+
+
+/* =========================================
+   C. PENGATURAN KECEPATAN
+========================================= */
+
+function setAnimSpeed(mode) {
+
+    if (mode === 'normal') {
+
+        speedMultiplier = 1;
+
+        document.body.style.setProperty(
+            '--bg-speed',
+            '14s'
+        );
+
+        document.body.classList.remove('anim-paused');
+
+    }
+
+    else if (mode === 'fast') {
+
+        speedMultiplier = 2.4;
+
+        document.body.style.setProperty(
+            '--bg-speed',
+            '6s'
+        );
+
+        document.body.classList.remove('anim-paused');
+
+    }
+
+    else if (mode === 'pause') {
+
+        speedMultiplier = 0;
+
+        document.body.classList.add('anim-paused');
+
+    }
+
+}
+
+
+/* =========================================
+   D. SISTEM PANEL PENGATURAN
+========================================= */
+
+const settingsTrigger = document.getElementById('settingsTrigger');
+const settingsPanel = document.getElementById('settingsPanel');
+const settingsClose = document.getElementById('settingsClose');
+const settingsCancel = document.getElementById('settingsCancel');
+const settingsSave = document.getElementById('settingsSave');
+const settingsStatus = document.getElementById('settingsStatus');
+
+const STORAGE_KEY = 'yogyaDashboardVisualSettings';
+
+const defaultSettings = {
+    color: 'blue',
+    speed: 'normal'
+};
+
+let savedSettings = {...defaultSettings};
+let draftSettings = {...defaultSettings};
+
+
+/* Membaca pengaturan tersimpan */
+
+function loadSettings() {
+
+    try {
+
+        const stored = localStorage.getItem(STORAGE_KEY);
+
+        if (stored) {
+
+            const parsed = JSON.parse(stored);
+
+            if (
+                ['blue', 'tri'].includes(parsed.color) &&
+                ['normal', 'fast', 'pause'].includes(parsed.speed)
+            ) {
+                savedSettings = {
+                    color: parsed.color,
+                    speed: parsed.speed
+                };
+            }
+
         }
+
+    } catch (error) {
+
+        console.warn('Pengaturan visual tidak dapat dibaca:', error);
+
+    }
+
+    draftSettings = {...savedSettings};
+
+    applySettings(savedSettings);
+
+}
+
+
+/* Menerapkan pengaturan */
+
+function applySettings(settings) {
+
+    setBeamColor(settings.color);
+    setAnimSpeed(settings.speed);
+
+}
+
+
+/* Membuka panel */
+
+function openSettings() {
+
+    draftSettings = {...savedSettings};
+
+    updateSettingButtons();
+
+    settingsPanel.classList.add('open');
+
+    settingsTrigger.setAttribute('aria-expanded', 'true');
+
+}
+
+
+/* Menutup panel */
+
+function closeSettings() {
+
+    settingsPanel.classList.remove('open');
+
+    settingsTrigger.setAttribute('aria-expanded', 'false');
+
+}
+
+
+/* Memperbarui tampilan pilihan tombol */
+
+function updateSettingButtons() {
+
+    document.querySelectorAll('[data-color]').forEach(button => {
+
+        const selected = button.dataset.color === draftSettings.color;
+
+        button.classList.toggle('selected', selected);
+
+        button.classList.toggle(
+            'tri',
+            selected && draftSettings.color === 'tri'
+        );
+
+        button.setAttribute('aria-pressed', String(selected));
+
     });
 
+    document.querySelectorAll('[data-speed]').forEach(button => {
+
+        const selected = button.dataset.speed === draftSettings.speed;
+
+        button.classList.toggle('selected', selected);
+
+        button.setAttribute('aria-pressed', String(selected));
+
+    });
+
+}
+
+
+/* Pilih warna sementara */
+
+document.querySelectorAll('[data-color]').forEach(button => {
+
+    button.addEventListener('click', () => {
+
+        draftSettings.color = button.dataset.color;
+
+        updateSettingButtons();
+
+        settingsStatus.textContent =
+            'Pilihan belum diterapkan. Tekan Simpan Pengaturan.';
+
+        settingsStatus.classList.remove('saved');
+
+    });
+
+});
+
+
+/* Pilih kecepatan sementara */
+
+document.querySelectorAll('[data-speed]').forEach(button => {
+
+    button.addEventListener('click', () => {
+
+        draftSettings.speed = button.dataset.speed;
+
+        updateSettingButtons();
+
+        settingsStatus.textContent =
+            'Pilihan belum diterapkan. Tekan Simpan Pengaturan.';
+
+        settingsStatus.classList.remove('saved');
+
+    });
+
+});
+
+
+/* Simpan dan kunci pilihan */
+
+settingsSave.addEventListener('click', () => {
+
+    try {
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(draftSettings)
+        );
+
+        savedSettings = {...draftSettings};
+
+        applySettings(savedSettings);
+
+        settingsStatus.textContent =
+            '✓ Pengaturan berhasil disimpan dan dikunci.';
+
+        settingsStatus.classList.add('saved');
+
+        updateSettingButtons();
+
+        closeSettings();
+
+    } catch (error) {
+
+        settingsStatus.textContent =
+            'Gagal menyimpan. Periksa pengaturan browser.';
+
+        settingsStatus.classList.remove('saved');
+
+    }
+
+});
+
+
+/* Batal: kembali ke pengaturan tersimpan */
+
+settingsCancel.addEventListener('click', () => {
+
+    draftSettings = {...savedSettings};
+
+    updateSettingButtons();
+
+    closeSettings();
+
+});
+
+
+settingsTrigger.addEventListener('click', () => {
+
+    if (settingsPanel.classList.contains('open')) {
+        closeSettings();
+    } else {
+        openSettings();
+    }
+
+});
+
+
+settingsClose.addEventListener('click', closeSettings);
+
+
+/* Tutup panel ketika klik di luar */
+
+document.addEventListener('click', event => {
+
+    if (
+        !settingsPanel.contains(event.target) &&
+        !settingsTrigger.contains(event.target)
+    ) {
+        closeSettings();
+    }
+
+});
+
+
+/* =========================================
+   E. LOGIN PASSWORD ASLI KODE 1
+========================================= */
+
+const passwordBenar = 'jtgUF6GyNPQp';
+
+const modal = document.getElementById('loginModal');
+const passwordInput = document.getElementById('passwordInput');
+const loginBtn = document.getElementById('loginBtn');
+const loginMessage = document.getElementById('loginMessage');
+
+
+function showAccessDenied() {
+
     modal.classList.add('show');
+
+    loginMessage.textContent =
+        'Password salah wlee kacian :p';
+
+    loginMessage.style.color = '#fca5a5';
+
+    passwordInput.value = '';
+
     passwordInput.focus();
+
+}
+
+
+function validatePassword() {
+
+    const passwordUser = passwordInput.value.trim();
+
+    if (passwordUser === passwordBenar) {
+
+        modal.classList.remove('show');
+
+        modal.style.display = 'none';
+
+        document.body.classList.add('authorized');
+
+        return;
+
+    }
+
+    showAccessDenied();
+
+}
+
+
+loginBtn.addEventListener('click', validatePassword);
+
+passwordInput.addEventListener('keydown', event => {
+
+    if (event.key === 'Enter') {
+        validatePassword();
+    }
+
+});
+
+
+/* =========================================
+   F. INISIALISASI HALAMAN
+========================================= */
+
+/* Muat pengaturan sebelum animasi berjalan */
+
+loadSettings();
+
+/* Login selalu muncul ketika halaman dibuka */
+
+modal.classList.add('show');
+
+passwordInput.focus();
+
 </script>
 
 </body>
