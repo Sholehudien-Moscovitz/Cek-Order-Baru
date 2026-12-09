@@ -299,6 +299,204 @@
             .toolbar-actions { flex-wrap: wrap; }
             .toolbar-search-row input { flex: 1 1 180px; }
         }
+
+/* ===== VISUAL DASHBOARD THEME (tampilan saja; logika aplikasi tidak diubah) ===== */
+:root {
+    --primary: #35d9ff;
+    --secondary: #4b8dff;
+    --bg: #070d19;
+    --card-bg: rgba(15, 25, 43, .82);
+    --text: #edf6ff;
+    --border: rgba(116, 165, 215, .23);
+    --success: #35d6a1;
+    --warning: #ffc15a;
+    --dash-glow: rgba(36, 177, 255, .22);
+    --dash-glow-strong: rgba(36, 177, 255, .46);
+    --dash-speed: 18s;
+}
+html { min-height: 100%; background: #070d19; }
+body {
+    position: relative;
+    min-height: 100vh;
+    padding: 30px 24px 24px;
+    overflow-x: hidden;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(27, 75, 126, .27), transparent 46%),
+        linear-gradient(145deg, #070d19 0%, #0b1425 48%, #080d19 100%);
+    color: var(--text);
+}
+body::before {
+    background:
+        linear-gradient(rgba(5, 11, 22, .79), rgba(5, 11, 22, .88)),
+        url("./Pola Batik Ornamen Emas Mewah.png") center center / 100% auto no-repeat;
+    filter: blur(1.2px);
+    opacity: .34;
+}
+body::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+    inset: 0;
+    opacity: .8;
+    background:
+        radial-gradient(ellipse at 50% 47%, var(--dash-glow) 0%, transparent 34%),
+        linear-gradient(58deg, transparent 48.7%, var(--dash-glow-strong) 49.5%, rgba(36,177,255,.06) 50.3%, transparent 51.2%),
+        linear-gradient(-58deg, transparent 48.7%, var(--dash-glow-strong) 49.5%, rgba(36,177,255,.06) 50.3%, transparent 51.2%),
+        linear-gradient(180deg, transparent 49%, var(--dash-glow-strong) 50%, rgba(36,177,255,.07) 51%, transparent 53%);
+    filter: blur(18px);
+    animation: tiktokYGlow var(--dash-speed) ease-in-out infinite alternate;
+}
+@keyframes tiktokYGlow {
+    from { opacity: .42; transform: scale(.985); }
+    to { opacity: .9; transform: scale(1.035); }
+}
+.container { max-width: 1280px; position: relative; z-index: 1; }
+h1 {
+    margin: 10px 0 28px;
+    font-size: clamp(1.8rem, 4vw, 2.65rem);
+    letter-spacing: .04em;
+    text-shadow: 0 0 26px var(--dash-glow-strong);
+}
+.view-switcher { gap: 12px; margin-bottom: 26px; }
+.view-switcher button {
+    min-width: 180px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: rgba(13, 24, 42, .82);
+    border-color: var(--border);
+    color: #c8d8ec;
+    backdrop-filter: blur(14px);
+}
+.view-switcher button[aria-pressed="true"] {
+    background: linear-gradient(120deg, var(--secondary), var(--primary));
+    color: #04111d;
+    box-shadow: 0 0 24px var(--dash-glow);
+}
+.card, .stat-card {
+    background: linear-gradient(145deg, rgba(20, 34, 56, .91), rgba(10, 19, 34, .88));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.035);
+    backdrop-filter: blur(16px);
+}
+.card { padding: 24px; }
+.card h3 { color: var(--primary); letter-spacing: .02em; }
+.upload-section {
+    padding: 8px 4px;
+}
+input[type="file"], input[type="text"], textarea, select {
+    background-color: rgba(5, 13, 26, .86) !important;
+    color: #edf6ff !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    outline: none;
+}
+input[type="file"]:focus, input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px var(--dash-glow);
+}
+button {
+    border-radius: 10px;
+    background: linear-gradient(120deg, var(--secondary), var(--primary));
+    box-shadow: 0 7px 22px rgba(0,0,0,.2);
+}
+button:hover { filter: brightness(1.08); box-shadow: 0 8px 26px var(--dash-glow); }
+#cancelOrderView h2 { color: var(--primary); }
+.summary-grid { gap: 18px; }
+.stat-card {
+    padding: 20px 16px;
+    border-radius: 15px;
+}
+.stat-card > div:first-child {
+    color: #a9bdd5;
+    font-size: .88rem;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+.stat-card .number { font-size: clamp(1.8rem, 3vw, 2.35rem); }
+.table-container {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: rgba(7, 14, 26, .75);
+    box-shadow: 0 14px 38px rgba(0,0,0,.18);
+}
+table { background: rgba(11, 20, 35, .88); }
+th {
+    background: #101e32;
+    color: #9eb8d5;
+    letter-spacing: .045em;
+    font-size: .82rem;
+    text-transform: uppercase;
+}
+td { color: #dce9f8; }
+tbody tr { transition: background .18s ease; }
+tbody tr:hover { background: rgba(49, 133, 204, .12); }
+.badge { border-radius: 999px; padding: 5px 10px; }
+.footer-copyright { border-color: var(--border); }
+#resultPanel, #cancelResultPanel { animation: tiktokPanelIn .35s ease both; }
+@keyframes tiktokPanelIn {
+    from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+/* Floating appearance controls */
+#tiktokAppearance {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 9999;
+    font-family: 'Segoe UI', sans-serif;
+}
+#tiktokAppearanceToggle {
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #06111d;
+    font-size: 24px;
+    border: 1px solid rgba(255,255,255,.24);
+    box-shadow: 0 8px 30px var(--dash-glow-strong);
+}
+#tiktokAppearancePanel {
+    display: none;
+    position: absolute;
+    right: 0;
+    bottom: 66px;
+    width: min(290px, calc(100vw - 36px));
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: rgba(8, 17, 31, .96);
+    color: #edf6ff;
+    box-shadow: 0 18px 55px rgba(0,0,0,.5);
+    backdrop-filter: blur(18px);
+}
+#tiktokAppearancePanel.open { display: block; animation: tiktokPanelIn .2s ease both; }
+#tiktokAppearancePanel h3 { margin: 0 0 14px; color: var(--primary); font-size: 1rem; }
+#tiktokAppearancePanel label { margin: 13px 0 7px; color: #b9cbe0; }
+#tiktokAppearancePanel .theme-choice {
+    width: 100%; margin: 5px 0; padding: 9px 11px;
+    text-align: left; color: #eaf4ff;
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--border);
+    box-shadow: none;
+}
+#tiktokAppearancePanel .theme-choice[aria-pressed="true"] {
+    border-color: var(--primary);
+    background: var(--dash-glow);
+}
+#tiktokAppearancePanel input[type="range"] { width: 100%; accent-color: var(--primary); }
+#tiktokAppearancePanel .speed-caption { color: #8fa8c4; font-size: .78rem; }
+@media (max-width: 700px) {
+    body { padding: 18px 12px 20px; }
+    .card { padding: 17px; }
+    .view-switcher { flex-wrap: wrap; }
+    .view-switcher button { min-width: 0; flex: 1 1 145px; }
+    #tiktokAppearance { right: 14px; bottom: 14px; }
+}
+
     </style>
 </head>
 <body>
@@ -1103,6 +1301,87 @@
         });
         XLSX.writeFile(wb, "Hasil_Cek_Order_TikTok.xlsx");
     }
+</script>
+
+
+<!-- Pengaturan tampilan dashboard: tidak mengubah pemrosesan data -->
+<div id="tiktokAppearance">
+    <div id="tiktokAppearancePanel" aria-label="Pengaturan tampilan">
+        <h3>Pengaturan Tampilan</h3>
+        <label>Tema cahaya</label>
+        <button type="button" class="theme-choice" data-theme="blue" aria-pressed="true">Electric Blue</button>
+        <button type="button" class="theme-choice" data-theme="tricolor" aria-pressed="false">Tri-Warna</button>
+        <label for="tiktokGlowSpeed">Kecepatan animasi</label>
+        <input id="tiktokGlowSpeed" type="range" min="6" max="36" step="1" value="18">
+        <div class="speed-caption">Geser ke kiri lebih cepat, ke kanan lebih lambat.</div>
+    </div>
+    <button type="button" id="tiktokAppearanceToggle" aria-label="Buka pengaturan tampilan" aria-expanded="false" title="Pengaturan tampilan">⚙</button>
+</div>
+<script>
+(() => {
+    const root = document.documentElement;
+    const panel = document.getElementById('tiktokAppearancePanel');
+    const toggle = document.getElementById('tiktokAppearanceToggle');
+    const speed = document.getElementById('tiktokGlowSpeed');
+    const themeButtons = document.querySelectorAll('#tiktokAppearancePanel [data-theme]');
+    const storageKey = 'dashboardAppearanceSettings';
+
+    const themes = {
+        blue: {
+            primary: '#35d9ff', secondary: '#4b8dff',
+            glow: 'rgba(36, 177, 255, .22)', strong: 'rgba(36, 177, 255, .46)'
+        },
+        tricolor: {
+            primary: '#f5c65b', secondary: '#28b889',
+            glow: 'rgba(225, 166, 53, .22)', strong: 'rgba(232, 174, 55, .48)'
+        }
+    };
+
+    function applyTheme(name) {
+        const selected = themes[name] ? name : 'blue';
+        const theme = themes[selected];
+        root.style.setProperty('--primary', theme.primary);
+        root.style.setProperty('--secondary', theme.secondary);
+        root.style.setProperty('--dash-glow', theme.glow);
+        root.style.setProperty('--dash-glow-strong', theme.strong);
+        themeButtons.forEach(button =>
+            button.setAttribute('aria-pressed', String(button.dataset.theme === selected))
+        );
+        saveSettings({ theme: selected, speed: Number(speed.value) || 18 });
+    }
+
+    function saveSettings(settings) {
+        try {
+            const previous = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            localStorage.setItem(storageKey, JSON.stringify({ ...previous, ...settings }));
+        } catch (_) { /* Penyimpanan lokal opsional. */ }
+    }
+
+    try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+        if (saved.speed) speed.value = String(Math.min(36, Math.max(6, Number(saved.speed))));
+        root.style.setProperty('--dash-speed', `${speed.value}s`);
+        applyTheme(saved.theme || 'blue');
+    } catch (_) {
+        root.style.setProperty('--dash-speed', `${speed.value}s`);
+    }
+
+    toggle.addEventListener('click', () => {
+        const isOpen = panel.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(isOpen));
+    });
+    themeButtons.forEach(button => button.addEventListener('click', () => applyTheme(button.dataset.theme)));
+    speed.addEventListener('input', () => {
+        root.style.setProperty('--dash-speed', `${speed.value}s`);
+        saveSettings({ speed: Number(speed.value) });
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            panel.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+})();
 </script>
 
 </body>
