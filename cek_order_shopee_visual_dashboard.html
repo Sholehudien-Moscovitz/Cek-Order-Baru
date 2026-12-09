@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cek Order Shopee Multi-Toko (1 Jalur Export)</title>
+    <!-- SheetJS CDN untuk membaca & menulis file Excel dengan styling -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js"></script>
+    <style>
+        :root {
+            --primary: #ff6600;
+            --primary-soft: #ff8533;
+            --header-bg: #ffc000;
+            --secondary: #fe5722;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --border: #334155;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            isolation: isolate;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.7)),
+                url("./Pola Batik Ornamen Emas Mewah.png") center center / 100% auto no-repeat;
+            filter: blur(1.5px);
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .upload-manager {
+            margin-bottom: 20px;
+        }
+
+        .upload-manager .upload-grid {
+            margin-bottom: 0;
+        }
+
+        .view-switcher {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 0 24px;
+        }
+
+        .view-switcher button {
+            background: #1e293b;
+            border: 1px solid var(--border);
+            color: #cbd5e1;
+        }
+
+        .view-switcher button[aria-pressed="true"] {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            border-color: transparent;
+            color: #fff;
+        }
+
+        @media (max-width: 900px) {
+            .upload-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .shopee-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .shopee-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .shopee-item {
+            background-color: #0f172a;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .shopee-item span {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        input[type="file"], input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            background-color: #1e293b;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: #fff;
+            box-sizing: border-box;
+            font-size: 0.85rem;
+        }
+
+        #cancelOrderView input[type="file"] {
+            background-color: #0f172a;
+        }
+
+        .btn-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: #fff;
+            font-weight: bold;
+            border: none;
+            padding: 14px 35px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(255, 102, 0, 0.3);
+        }
+
+        button:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+
+        .results-toolbar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas:
+                "search ."
+                "filters actions";
+            gap: 8px 12px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .toolbar-search-row,
+        .toolbar-filters,
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .toolbar-search-row {
+            grid-area: search;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .toolbar-search-row input {
+            flex: 0 1 350px;
+            max-width: 100%;
+            margin-bottom: 0;
+        }
+
+        .toolbar-filters {
+            grid-area: filters;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .toolbar-actions {
+            grid-area: actions;
+            justify-self: end;
+            gap: 10px;
+            flex-wrap: nowrap;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .stat-total { color: var(--primary); }
+        .stat-sudah { color: var(--success); }
+        .stat-belum { color: var(--warning); }
+
+        .table-container {
+            max-height: 550px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--card-bg);
+            text-align: left;
+            font-size: 0.88rem;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        /* Header Oranye Tebal */
+        th {
+            background-color: var(--header-bg);
+            position: sticky;
+            top: 0;
+            color: #000000;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        tr:nth-child(even) {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .badge-sudah {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+
+        .badge-belum {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid #f59e0b;
+        }
+
+        .badge-toko {
+            background-color: rgba(255, 102, 0, 0.15);
+            color: var(--primary-soft);
+            border: 1px solid rgba(255, 102, 0, 0.4);
+            font-weight: 600;
+        }
+
+        .footer-copyright {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .footer-copyright a {
+            color: #38bdf8;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .footer-copyright a:hover {
+            text-decoration: underline;
+        }
+
+        .hidden { display: none; }
+
+        @media (max-width: 900px) {
+            .results-toolbar {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas:
+                    "search"
+                    "filters"
+                    "actions";
+            }
+
+            .toolbar-actions {
+                justify-self: start;
+            }
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 14px; }
+            .view-switcher button { padding: 10px 16px; }
+            .toolbar-filters,
+            .toolbar-actions { flex-wrap: wrap; }
+            .toolbar-search-row input { flex: 1 1 180px; }
+        }
+    
+/* ===== VISUAL DASHBOARD YOGYA: BACKGROUND + DARK GLASS ===== */
+:root {
+    --bg-speed: 14s;
+}
+body {
+    background: linear-gradient(-45deg, #090d16, #0f172a, #1e1b4b, #0d2035, #0b1324);
+    background-size: 350% 350%;
+    animation: midnightGradientFlow var(--bg-speed) ease-in-out infinite;
+    position: relative;
+    overflow-x: hidden;
+}
+body::before { display: none !important; }
+@keyframes midnightGradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+body.anim-paused { animation-play-state: paused; }
+
+.ambient-layer {
+    position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden;
+}
+.orb {
+    position: absolute; border-radius: 50%; filter: blur(100px); opacity: .42;
+}
+.orb-1 {
+    width: 440px; height: 440px; top: 5%; left: 10%;
+    background: radial-gradient(circle, rgba(59,130,246,.5), transparent 70%);
+    animation: floatOrb1 16s ease-in-out infinite alternate;
+}
+.orb-2 {
+    width: 460px; height: 460px; bottom: 5%; right: 10%;
+    background: radial-gradient(circle, rgba(99,102,241,.48), transparent 70%);
+    animation: floatOrb2 18s ease-in-out infinite alternate;
+}
+@keyframes floatOrb1 {
+    from { transform: translate(0,0) scale(1); }
+    to { transform: translate(80px,50px) scale(1.15); }
+}
+@keyframes floatOrb2 {
+    from { transform: translate(0,0) scale(1.08); }
+    to { transform: translate(-90px,-60px) scale(.95); }
+}
+body.mode-yogya-tri .orb-1 {
+    background: radial-gradient(circle, rgba(250,204,21,.28), transparent 70%);
+}
+body.mode-yogya-tri .orb-2 {
+    background: radial-gradient(circle, rgba(22,163,74,.28), transparent 70%);
+}
+.y-beam-backdrop {
+    position: fixed; inset: 0; display: flex; align-items: center;
+    justify-content: center; pointer-events: none; z-index: -1; overflow: hidden;
+}
+.y-beam-svg {
+    width: min(94vw,760px); height: min(94vh,760px); overflow: visible;
+    filter: drop-shadow(0 0 18px rgba(56,189,248,.28));
+}
+body.mode-yogya-tri .y-beam-svg {
+    filter: drop-shadow(0 0 20px rgba(250,204,21,.24));
+}
+
+/* Seluruh panel data menggunakan konsep gelap Glassmorphism.
+   Struktur, teks, input, tombol, dan data tabel tetap dari kode asli. */
+.container { position: relative; z-index: 1; }
+.card, .stat-card {
+    background: rgba(15,23,42,.78) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(96,165,250,.26) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 45px rgba(0,0,0,.35),
+                0 0 25px rgba(56,189,248,.08),
+                inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+body.mode-yogya-tri .card,
+body.mode-yogya-tri .stat-card {
+    border-color: rgba(250,204,21,.26) !important;
+}
+.shopee-item {
+    background: rgba(8,15,30,.72) !important;
+    border-color: rgba(96,165,250,.2) !important;
+}
+.table-container {
+    border-color: rgba(96,165,250,.28) !important;
+    box-shadow: 0 12px 30px rgba(0,0,0,.25);
+}
+table { background: rgba(15,23,42,.88) !important; }
+td { color: #e2e8f0; }
+tr:nth-child(even) { background-color: rgba(255,255,255,.035) !important; }
+input[type="file"], input[type="text"], textarea, select {
+    background-color: rgba(8,15,30,.88) !important;
+    color: #f8fafc !important;
+    border-color: rgba(96,165,250,.25) !important;
+}
+.view-switcher button {
+    border-radius: 9px;
+}
+.footer-copyright {
+    position: relative;
+    z-index: 1;
+    border-top-color: rgba(148,163,184,.2) !important;
+}
+
+/* ===== FLOATING VISUAL SETTINGS ===== */
+.settings-trigger {
+    position: fixed; right: 22px; bottom: 22px; width: 50px; height: 50px;
+    border-radius: 50%; border: 1px solid rgba(255,255,255,.2);
+    background: rgba(15,23,42,.92); backdrop-filter: blur(14px);
+    color: white; font-size: 20px; cursor: pointer; z-index: 1100;
+    padding: 0; display: grid; place-items: center;
+    box-shadow: 0 8px 25px rgba(0,0,0,.4); transition: all .25s ease;
+}
+.settings-trigger:hover {
+    transform: rotate(45deg) scale(1.08);
+    background: #1e3a8a; border-color: #60a5fa;
+}
+.settings-panel {
+    position: fixed; right: 22px; bottom: 84px;
+    width: min(340px,calc(100vw - 32px)); padding: 20px;
+    background: rgba(15,23,42,.97); color: #f8fafc;
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(96,165,250,.3); border-radius: 18px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.55); z-index: 1100;
+    opacity: 0; visibility: hidden; transform: translateY(12px) scale(.97);
+    transform-origin: bottom right; transition: all .25s ease;
+}
+.settings-panel.open {
+    opacity: 1; visibility: visible; transform: translateY(0) scale(1);
+}
+.settings-header {
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;
+}
+.settings-header h3 { color:white; font-size:16px; margin:0; border:0; padding:0; }
+.settings-close {
+    background:transparent; border:0; color:#94a3b8; font-size:21px;
+    padding:0 5px; box-shadow:none;
+}
+.setting-section { margin-bottom:19px; }
+.setting-label {
+    color:#cbd5e1; font-size:12px; font-weight:700; display:block; margin-bottom:9px;
+}
+.setting-options { display:flex; gap:7px; }
+.settings-panel .setting-option {
+    flex:1; padding:10px 5px; border:1px solid rgba(255,255,255,.13);
+    border-radius:9px; background:rgba(255,255,255,.04); color:#cbd5e1;
+    font-size:11px; font-weight:600; cursor:pointer; box-shadow:none;
+}
+.settings-panel .setting-option:hover { background:rgba(255,255,255,.1); }
+.settings-panel .setting-option.selected {
+    background:rgba(59,130,246,.2); border-color:#60a5fa; color:#93c5fd;
+}
+.settings-panel .setting-option.selected.tri {
+    background:rgba(250,204,21,.15); border-color:#eab308; color:#fde047;
+}
+.setting-description { color:#94a3b8; font-size:10px; margin:7px 0 0; }
+.settings-actions { display:flex; gap:8px; margin-top:18px; }
+.settings-panel .settings-save {
+    flex:1; padding:11px; border:0; border-radius:9px;
+    background:linear-gradient(135deg,#2563eb,#4f46e5); color:white;
+    font-weight:700; cursor:pointer; font-size:12px; box-shadow:none;
+}
+.settings-panel .settings-cancel {
+    padding:11px 13px; border:1px solid rgba(255,255,255,.15);
+    border-radius:9px; background:transparent; color:#cbd5e1;
+    cursor:pointer; font-size:12px; box-shadow:none;
+}
+.settings-status { text-align:center; font-size:10px; color:#94a3b8; margin:12px 0 0; }
+.settings-status.saved { color:#4ade80; }
+
+@media (max-width:700px) {
+    .settings-trigger { right:15px; bottom:15px; }
+    .settings-panel { right:15px; bottom:75px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body, .orb, .settings-panel { animation:none; transition:none; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- Background animasi visual dashboard; tidak mengubah konten aplikasi -->
+<div class="ambient-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+</div>
+<div class="y-beam-backdrop" aria-hidden="true">
+<svg class="y-beam-svg" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+    <linearGradient id="gradElectricBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="gradYogyaTri" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#facc15"/><stop offset="50%" stop-color="#22c55e"/><stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="5.5" result="blur1"/>
+        <feGaussianBlur stdDeviation="12" result="blur2"/>
+        <feMerge><feMergeNode in="blur2"/><feMergeNode in="blur1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+</defs>
+<path id="yogya-y-ghost" d="M300 232 L402 102 C414 87 434 85 450 95 L486 118 C502 128 506 149 494 164 L346 346 L346 502 C346 521 331 536 312 536 L288 536 C269 536 254 521 254 502 L254 346 L106 164 C94 149 98 128 114 118 L150 95 C166 85 186 87 198 102 Z" stroke="rgba(96,165,250,.16)" stroke-width="2.5" stroke-linejoin="round"/>
+<path id="yogya-y-glow" d="M300 232 L402 102 C414 87 434 85 450 95 L486 118 C502 128 506 149 494 164 L346 346 L346 502 C346 521 331 536 312 536 L288 536 C269 536 254 521 254 502 L254 346 L106 164 C94 149 98 128 114 118 L150 95 C166 85 186 87 198 102 Z" stroke="url(#gradElectricBlue)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".45" filter="url(#neonGlow)"/>
+<path id="yogya-y-beam" d="M300 232 L402 102 C414 87 434 85 450 95 L486 118 C502 128 506 149 494 164 L346 346 L346 502 C346 521 331 536 312 536 L288 536 C269 536 254 521 254 502 L254 346 L106 164 C94 149 98 128 114 118 L150 95 C166 85 186 87 198 102 Z" stroke="url(#gradElectricBlue)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonGlow)"/>
+<circle id="yogya-y-dot" cx="300" cy="232" r="5.5" fill="#e0f2fe" filter="url(#neonGlow)"/>
+</svg>
+</div>
+
+<button class="settings-trigger" id="settingsTrigger" type="button"
+        aria-label="Pengaturan tampilan" aria-expanded="false" title="Pengaturan Tampilan">
+    <i class="fa-solid fa-gear"></i>
+</button>
+
+<div class="settings-panel" id="settingsPanel" aria-label="Pengaturan tampilan">
+    <div class="settings-header">
+        <h3><i class="fa-solid fa-sliders"></i> Pengaturan Tampilan</h3>
+        <button class="settings-close" id="settingsClose" type="button" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="setting-section">
+        <label class="setting-label"><i class="fa-solid fa-palette"></i> Warna Animasi Huruf Y</label>
+        <div class="setting-options">
+            <button type="button" class="setting-option" data-color="blue"><i class="fa-solid fa-circle" style="color:#60a5fa"></i> Electric Blue</button>
+            <button type="button" class="setting-option" data-color="tri"><i class="fa-solid fa-circle" style="color:#22c55e"></i> Tri-Warna</button>
+        </div>
+        <p class="setting-description">Pilih gradasi cahaya background dan garis Y.</p>
+    </div>
+    <div class="setting-section">
+        <label class="setting-label"><i class="fa-solid fa-gauge-high"></i> Kecepatan Animasi</label>
+        <div class="setting-options">
+            <button type="button" class="setting-option" data-speed="normal">Normal</button>
+            <button type="button" class="setting-option" data-speed="fast">Cepat</button>
+            <button type="button" class="setting-option" data-speed="pause">Jeda</button>
+        </div>
+    </div>
+    <div class="setting-section">
+        <label class="setting-label"><i class="fa-solid fa-window-maximize"></i> Panel Data</label>
+        <div class="setting-options">
+            <button type="button" class="setting-option selected" disabled><i class="fa-solid fa-moon"></i> Dark Glass</button>
+        </div>
+        <p class="setting-description">Konsep gelap permanen. Isi dan data aplikasi tetap sama.</p>
+    </div>
+    <div class="settings-actions">
+        <button class="settings-save" id="settingsSave" type="button"><i class="fa-solid fa-lock"></i> Simpan Pengaturan</button>
+        <button class="settings-cancel" id="settingsCancel" type="button">Batal</button>
+    </div>
+    <p class="settings-status" id="settingsStatus">Pengaturan tersimpan akan tetap aktif.</p>
+</div>
+
+
+<div class="container">
+    <h1>Cek Order Shopee Multi-Toko</h1>
+
+    <nav class="view-switcher" aria-label="Pilih jenis pengecekan">
+        <button type="button" id="newOrderTab" aria-controls="newOrderView" aria-pressed="true" onclick="switchOrderView('new')">Cek Order Baru</button>
+        <button type="button" id="cancelOrderTab" aria-controls="cancelOrderView" aria-pressed="false" onclick="switchOrderView('cancel')">Cek Order Batal</button>
+    </nav>
+
+    <section id="newOrderView" aria-labelledby="newOrderTab">
+    <div class="card upload-manager">
+        <div class="upload-grid">
+            <!-- Input Data Lama -->
+            <div class="upload-section">
+                <h3>1. Data Lama (Acuan)</h3>
+                <label>Upload File Excel Data Lama:</label>
+                <input type="file" id="fileLama" accept=".xlsx, .xls, .csv">
+                <label>Atau Paste Nomor Order (1 nomor per baris):</label>
+                <textarea id="textLama" rows="8" style="width:100%; background:#0f172a; border:1px solid var(--border); color:#fff; border-radius:6px; padding:8px; box-sizing:border-box; font-size:0.85rem;" placeholder="Contoh:&#10;231121ABC1234&#10;231121XYZ5678"></textarea>
+            </div>
+
+            <!-- Input Data Shopee Baru (8 Slot Toko) -->
+            <div class="upload-section">
+                <h3>2. Data Shopee Baru (Upload Per Toko)</h3>
+                <p style="font-size:0.8rem; color:#94a3b8; margin-bottom: 12px;">
+                    * Upload file Excel sesuai toko.
+                </p>
+
+                <div class="shopee-grid">
+                    <!-- 1. Shopee SPM -->
+                    <div class="shopee-item">
+                        <span>Shopee SPM</span>
+                        <input type="file" id="fileSPM" accept=".xlsx, .xls, .csv">
+                    </div>
+
+                    <!-- 2. Shopee Heloskin -->
+                    <div class="shopee-item">
+                        <span>Shopee Heloskin</span>
+                        <input type="file" id="fileHeloskin" accept=".xlsx, .xls, .csv">
+                    </div>
+
+                    <!-- 3. Shopee NRG -->
+                    <div class="shopee-item">
+                        <span>Shopee NRG</span>
+                        <input type="file" id="fileNRG" accept=".xlsx, .xls, .csv">
+                    </div>
+
+                    <!-- 4. Shopee Liquid -->
+                    <div class="shopee-item">
+                        <span>Shopee Liquid</span>
+                        <input type="file" id="fileLiquid" accept=".xlsx, .xls, .csv">
+                    </div>
+
+                    <!-- 5. Shopee Mom&Baby -->
+                    <div class="shopee-item">
+                        <span>Shopee Mom&Baby</span>
+                        <input type="file" id="fileMomBaby" accept=".xlsx, .xls, .csv">
+                    </div>
+
+                    <!-- 6. Shopee YOA -->
+                    <div class="shopee-item">
+                        <span>Shopee YOA</span>
+                        <input type="file" id="fileYOA" accept=".xlsx, .xls, .csv">
+                    </div>
+
+                    <!-- 7. Shopee Fashion -->
+                    <div class="shopee-item">
+                        <span>Shopee Fashion</span>
+                        <input type="file" id="fileFashion" accept=".xlsx, .xls, .csv">
+                    </div>
+
+                    <!-- 8. Shopee YOEL -->
+                    <div class="shopee-item">
+                        <span>Shopee YOEL</span>
+                        <input type="file" id="fileYOEL" accept=".xlsx, .xls, .csv">
+                    </div>
+                </div>
+                </div>
+        </div>
+    </div>
+
+    <div class="btn-container">
+        <button onclick="prosesPengecekan()">PROSES CEK ORDER SHOPEE MULTI-TOKO</button>
+    </div>
+
+    <!-- Panel Hasil -->
+    <div id="resultPanel" class="hidden">
+        <div class="summary-grid">
+            <div class="stat-card">
+                <div>Total Order (Unik)</div>
+                <div class="number stat-total" id="statTotal">0</div>
+            </div>
+            <div class="stat-card">
+                <div>SUDAH INFO</div>
+                <div class="number stat-sudah" id="statSudah">0</div>
+            </div>
+            <div class="stat-card">
+                <div>BELUM INFO</div>
+                <div class="number stat-belum" id="statBelum">0</div>
+            </div>
+        </div>
+
+        <div class="toolbar results-toolbar">
+            <div class="toolbar-search-row">
+                <input type="text" id="searchInput" onkeyup="applyFilters()" placeholder="Cari No Order / Toko / Gudang / Status..." style="width: min(350px, 100%); margin-bottom: 0;">
+                <button id="resetBtn" onclick="resetFilters()" style="padding: 10px 18px; font-size: 0.9rem; background: linear-gradient(135deg, #64748b, #475569); box-shadow: 0 4px 10px rgba(100, 116, 139, 0.2);">Reset</button>
+            </div>
+            <div class="toolbar-filters">
+                <select id="statusFilter" onchange="applyFilters()" style="width: 170px; margin-bottom: 0; background:#0f172a; color:white; border:1px solid var(--border); border-radius:6px; padding:8px;">
+                    <option value="all">Semua Status</option>
+                    <option value="SUDAH INFO">SUDAH INFO</option>
+                    <option value="BELUM INFO">BELUM INFO</option>
+                </select>
+                <select id="sortSelect" onchange="applyFilters()" style="width: 180px; margin-bottom: 0; background:#0f172a; color:white; border:1px solid var(--border); border-radius:6px; padding:8px;">
+                    <option value="branch-asc">Urutkan Cabang</option>
+                    <option value="time-oldest">Waktu Pesanan Lama</option>
+                </select>
+            </div>
+            <div class="toolbar-actions">
+                <select id="whatsappSheetSelect" aria-label="Pilih sheet untuk pesan WhatsApp" style="padding: 10px; background:#0f172a; color:white; border:1px solid var(--border); border-radius:6px;">
+                    <option value="">Pilih gudang</option>
+                </select>
+                <button onclick="openWhatsAppTemplate()" style="padding: 10px 18px; font-size: 0.9rem; background: linear-gradient(135deg, #16a34a, #15803d); box-shadow: 0 4px 10px rgba(21, 128, 61, 0.2);">Buka WhatsApp</button>
+                <button onclick="exportToExcel()" style="padding: 10px 20px; font-size: 0.9rem;">Export Excel</button>
+            </div>
+        </div>
+        <p style="margin: -5px 0 15px; color:#94a3b8; font-size:0.85rem;">Pesan dibuat dari data gudang yang dipilih. Di WhatsApp, pilih grup tujuan lalu tekan kirim.</p>
+
+        <div class="table-container">
+            <table id="resultTable">
+                <thead>
+                    <tr>
+                        <th>NO ORDER</th>
+                        <th>NAMA GUDANG</th>		 <!-- Pindah ke urutan ke-2 -->
+						<th>ASAL FILE SHOPEE</th>        <!-- Pindah ke urutan ke-3 -->
+                        <th>WAKTU PESANAN DIBUAT</th>	 <!-- Pindah ke urutan ke-4 -->
+                        <th>HARUS DIKIRIM SEBELUM</th>	 <!-- Pindah ke urutan ke-5 -->
+                        <th>STATUS INFO</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+    </section>
+
+    <section id="cancelOrderView" class="card hidden" aria-labelledby="cancelCheckTitle">
+        <h2 id="cancelCheckTitle">Cek Order Batal Shopee</h2>
+        <p style="color:#94a3b8;">Silahkan Upload File untuk mencocokkan order yang di Batalkan ^.^</p>
+        <p style="color:#94a3b8; font-size:0.85rem;">"Tingtonggg!"</p>
+        <div class="upload-grid">
+            <div>
+                <label for="cancelShopeeFile">File Shopee:</label>
+                <input type="file" id="cancelShopeeFile" accept=".xlsx, .xls, .csv">
+            </div>
+            <div>
+                <label for="cancelDeliveredFile">File Delivered:</label>
+                <input type="file" id="cancelDeliveredFile" accept=".xlsx, .xls, .csv">
+            </div>
+            <div>
+                <label for="cancelRefundFile">File Refund:</label>
+                <input type="file" id="cancelRefundFile" accept=".xlsx, .xls, .csv">
+            </div>
+            <div>
+                <label for="cancelPickingPackedFile">File Picking & Packed:</label>
+                <input type="file" id="cancelPickingPackedFile" accept=".xlsx, .xls">
+            </div>
+        </div>
+        <div class="btn-container">
+            <button onclick="prosesCekOrderBatal()">PROSES CEK ORDER BATAL</button>
+        </div>
+        <div id="cancelResultPanel" class="hidden">
+            <p id="cancelResultSummary"></p>
+            <div style="text-align:right; margin-bottom:10px;">
+                <button onclick="exportOrderBatalToExcel()">Export Hasil Batal ke Excel</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NO. ORDER</th>
+                            <th>NO. OMS</th>
+                            <th>DELIVERED DATE</th>
+                            <th>DELIVERED TIME</th>
+                            <th>STATUS OMS</th>
+                            <th>STATUS SHOPEE</th>
+                            <th>NAMA GUDANG</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cancelTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Copyright -->
+    <div class="footer-copyright">
+        Copyright &copy; 2026 . <a href="https://www.instagram.com/moscovitzy/" target="_blank" rel="noopener noreferrer">Sholehudien Moscovitz</a>.
+    </div>
+</div>
+
+<script>
+    let processedData = [];
+    let cancelledOrdersData = [];
+
+    function switchOrderView(view) {
+        const showNewOrders = view === 'new';
+        document.getElementById('newOrderView').classList.toggle('hidden', !showNewOrders);
+        document.getElementById('cancelOrderView').classList.toggle('hidden', showNewOrders);
+        document.getElementById('newOrderTab').setAttribute('aria-pressed', String(showNewOrders));
+        document.getElementById('cancelOrderTab').setAttribute('aria-pressed', String(!showNewOrders));
+    }
+
+    function bersihkanOrder(val) {
+        if (val === null || val === undefined) return "";
+        let str = String(val).trim();
+        str = str.replace(/\s+/g, '');
+        if (str.startsWith("'")) {
+            str = str.substring(1);
+        }
+        return str;
+    }
+
+    function normalizeText(value) {
+        return String(value || '').trim().toLowerCase();
+    }
+
+    function normalizeOrderStatus(value) {
+        return String(value ?? '').trim().toLowerCase();
+    }
+
+    function normalizeShopeeOrder(value) {
+        return bersihkanOrder(value).slice(0, 14);
+    }
+
+    function normalizeShopeeOmsNumber(value) {
+        return String(value ?? '').replace(/\D/g, '').slice(-9);
+    }
+
+    function isShopeeCancelledStatus(value) {
+        return /(cancel|batal)/i.test(String(value ?? '').trim());
+    }
+
+    function isShopeeDeliveryStatus(value) {
+        const status = normalizeOrderStatus(value).replace(/\s+/g, ' ');
+        return ['selesai', 'sedang dikirim', 'telah dikirim'].includes(status) ||
+            status.includes('pesanan diterima, namun pembeli masih dapat mengajukan pengembalian');
+    }
+
+    function isShopeeSupermarket(value) {
+        return normalizeOrderStatus(value) === 'shopee supermarket';
+    }
+
+    function addOmsStatus(statusMap, orderNumber, status) {
+        if (!statusMap.has(orderNumber)) statusMap.set(orderNumber, new Set());
+        statusMap.get(orderNumber).add(status);
+    }
+
+    function findMagentoOrderNumberHeader(rows, sourceName) {
+        for (let rowIndex = 0; rowIndex < Math.min(rows.length, 10); rowIndex++) {
+            const headerRow = rows[rowIndex];
+            if (!Array.isArray(headerRow)) continue;
+            const columnIndex = headerRow.findIndex(value =>
+                normalizeOrderStatus(value).replace(/\s+/g, ' ') === 'magento order number'
+            );
+            if (columnIndex !== -1) return { rowIndex, columnIndex };
+        }
+        throw new Error(`Kolom "Magento Order Number" tidak ditemukan pada file ${sourceName}.`);
+    }
+
+    function rememberOmsNumber(omsNumberByOrder, orderNumber, value) {
+        const omsNumber = normalizeShopeeOmsNumber(value);
+        if (omsNumber && !omsNumberByOrder.has(orderNumber)) {
+            omsNumberByOrder.set(orderNumber, omsNumber);
+        }
+    }
+
+    async function prosesCekOrderBatal() {
+        const shopeeFile = document.getElementById('cancelShopeeFile').files[0];
+        const deliveredFile = document.getElementById('cancelDeliveredFile').files[0];
+        const refundFile = document.getElementById('cancelRefundFile').files[0];
+        const pickingPackedFile = document.getElementById('cancelPickingPackedFile').files[0];
+        if (!shopeeFile || !pickingPackedFile) {
+            alert('Harap upload file Shopee dan file Picking/Packing.');
+            return;
+        }
+
+        try {
+            const [shopeeWorkbook, deliveredWorkbook, refundWorkbook, pickingPackedWorkbook] = await Promise.all([
+                readCancelWorkbook(shopeeFile),
+                deliveredFile ? readCancelWorkbook(deliveredFile) : Promise.resolve(null),
+                refundFile ? readCancelWorkbook(refundFile) : Promise.resolve(null),
+                readCancelWorkbook(pickingPackedFile)
+            ]);
+
+            const deliveredRows = deliveredWorkbook ? readCancelWorkbookSheet(deliveredWorkbook, 0) : [];
+            const refundRows = refundWorkbook ? readCancelWorkbookSheet(refundWorkbook, 0) : [];
+            const pickingRows = readCancelWorkbookSheet(pickingPackedWorkbook, 0);
+            const packedRows = readCancelWorkbookSheet(pickingPackedWorkbook, 1);
+            const deliveredHeader = deliveredWorkbook ? findMagentoOrderNumberHeader(deliveredRows, 'Delivered') : null;
+            const refundHeader = refundWorkbook ? findMagentoOrderNumberHeader(refundRows, 'Refund') : null;
+            const omsStatuses = new Map();
+            const omsNumberByOrder = new Map();
+            const deliveredByOrder = new Map();
+
+            for (let i = deliveredHeader ? deliveredHeader.rowIndex + 1 : 0; i < deliveredRows.length; i++) {
+                const row = deliveredRows[i];
+                if (!row || !isShopeeSupermarket(row[11])) continue;
+                const orderNumber = normalizeShopeeOrder(row[2]);
+                if (!orderNumber) continue;
+                rememberOmsNumber(omsNumberByOrder, orderNumber, row[deliveredHeader.columnIndex]);
+                if (!deliveredByOrder.has(orderNumber)) {
+                    deliveredByOrder.set(orderNumber, {
+                        date: String(row[5] ?? '').trim() || '-',
+                        time: String(row[6] ?? '').trim() || '-'
+                    });
+                }
+                addOmsStatus(omsStatuses, orderNumber, 'Delivered');
+            }
+
+            for (let i = refundHeader ? refundHeader.rowIndex + 1 : 0; i < refundRows.length; i++) {
+                const row = refundRows[i];
+                if (!row || !isShopeeSupermarket(row[3])) continue;
+                const orderNumber = normalizeShopeeOrder(row[2]);
+                if (!orderNumber) continue;
+                rememberOmsNumber(omsNumberByOrder, orderNumber, row[refundHeader.columnIndex]);
+                addOmsStatus(omsStatuses, orderNumber, 'Refund');
+            }
+
+            const addPickingPackedOrders = (rows, statusColumn, expectedStatus, omsStatus) => {
+                for (let i = 0; i < rows.length; i++) {
+                    const row = rows[i];
+                    if (!row) continue;
+                    const orderNumber = normalizeShopeeOrder(row[4]);
+                    if (!orderNumber) continue;
+                    const status = normalizeOrderStatus(row[statusColumn]);
+                    if (status === expectedStatus) {
+                        rememberOmsNumber(omsNumberByOrder, orderNumber, row[4]);
+                        addOmsStatus(omsStatuses, orderNumber, omsStatus);
+                    }
+                }
+            };
+            addPickingPackedOrders(pickingRows, 15, 'picking', 'Picking');
+            addPickingPackedOrders(packedRows, 14, 'packed', 'Packed');
+
+            const cancelledByOrder = new Map();
+            const shopeeRows = readCancelWorkbookSheet(shopeeWorkbook, 0);
+            for (let i = 1; i < shopeeRows.length; i++) {
+                const row = shopeeRows[i];
+                if (!row) continue;
+                const isCancelled = isShopeeCancelledStatus(row[1]);
+                const isDelivery = isShopeeDeliveryStatus(row[1]);
+                if (!isCancelled && !isDelivery) continue;
+
+                const orderNumber = normalizeShopeeOrder(row[0]);
+                if (!orderNumber) continue;
+
+                const omsStatus = omsStatuses.get(orderNumber);
+                const isInPickingOrPacked = omsStatus && (omsStatus.has('Picking') || omsStatus.has('Packed'));
+                if (isDelivery && !isInPickingOrPacked) continue;
+
+                const cancelReason = isCancelled ? String(row[2] ?? '').trim() : '';
+                const warehouseName = String(row[28] ?? '').trim();
+                if (!cancelledByOrder.has(orderNumber) || (!cancelledByOrder.get(orderNumber).cancelReason && cancelReason)) {
+                    cancelledByOrder.set(orderNumber, {
+                        noOrder: orderNumber,
+                        shopeeStatus: String(row[1] ?? '').trim(),
+                        cancelReason,
+                        warehouseName
+                    });
+                }
+            }
+
+            cancelledOrdersData = [...cancelledByOrder.values()]
+                .filter(order => omsStatuses.has(order.noOrder))
+                .map(order => {
+                    const delivered = deliveredByOrder.get(order.noOrder);
+                    const statuses = omsStatuses.get(order.noOrder);
+                    return {
+                        ...order,
+                        omsNumber: omsNumberByOrder.get(order.noOrder) || '-',
+                        deliveredDate: delivered?.date || '-',
+                        deliveredTime: delivered?.time || '-',
+                        omsStatus: [...statuses].join('; ')
+                    };
+                });
+
+            renderCancelledOrders();
+            document.getElementById('cancelResultPanel').classList.remove('hidden');
+        } catch (error) {
+            console.error('Gagal memproses pengecekan order batal Shopee:', error);
+            alert(`Gagal memproses file order batal: ${error.message}`);
+        }
+    }
+
+    function readCancelWorkbook(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = event => {
+                try {
+                    const data = new Uint8Array(event.target.result);
+                    resolve(XLSX.read(data, { type: 'array', raw: false }));
+                } catch (error) {
+                    reject(error);
+                }
+            };
+            reader.onerror = () => reject(reader.error || new Error(`Gagal membaca file ${file.name}.`));
+            reader.readAsArrayBuffer(file);
+        });
+    }
+
+    function readCancelWorkbookSheet(workbook, sheetIndex) {
+        const sheetName = workbook.SheetNames[sheetIndex];
+        if (!sheetName) throw new Error(`Sheet ke-${sheetIndex + 1} tidak ditemukan.`);
+        const sheet = workbook.Sheets[sheetName];
+        return XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false });
+    }
+
+    function renderCancelledOrders() {
+        const tbody = document.getElementById('cancelTableBody');
+        tbody.replaceChildren();
+        document.getElementById('cancelResultSummary').textContent =
+            `Ditemukan ${cancelledOrdersData.length.toLocaleString()} order batal atau berstatus pengiriman Shopee yang cocok dengan data OMS.`;
+
+        if (!cancelledOrdersData.length) {
+            const row = tbody.insertRow();
+            const cell = row.insertCell();
+            cell.colSpan = 7;
+            cell.textContent = 'Tidak ada order batal atau berstatus pengiriman Shopee yang cocok dengan data OMS.';
+            cell.style.textAlign = 'center';
+            return;
+        }
+
+        cancelledOrdersData.forEach(order => {
+            const row = tbody.insertRow();
+            [
+                order.noOrder,
+                order.omsNumber,
+                order.deliveredDate,
+                order.deliveredTime,
+                order.omsStatus,
+                order.shopeeStatus,
+                order.warehouseName || '-'
+            ].forEach(value => {
+                row.insertCell().textContent = value;
+            });
+        });
+    }
+
+    function exportOrderBatalToExcel() {
+        if (!cancelledOrdersData.length) {
+            alert('Tidak ada hasil order batal untuk diekspor.');
+            return;
+        }
+
+        const rows = [
+            ['NO. ORDER', 'NO. OMS', 'DELIVERED DATE', 'DELIVERED TIME', 'STATUS OMS', 'STATUS SHOPEE', 'CANCEL REASON', 'NAMA GUDANG'],
+            ...cancelledOrdersData.map(order => [
+                order.noOrder,
+                order.omsNumber,
+                order.deliveredDate,
+                order.deliveredTime,
+                order.omsStatus,
+                order.shopeeStatus,
+                order.cancelReason || '-',
+                order.warehouseName || '-'
+            ])
+        ];
+        const worksheet = XLSX.utils.aoa_to_sheet(rows);
+        const headerRange = XLSX.utils.decode_range(worksheet['!ref']);
+        for (let column = headerRange.s.c; column <= headerRange.e.c; column++) {
+            const cellAddress = XLSX.utils.encode_cell({ r: 0, c: column });
+            if (worksheet[cellAddress]) {
+                worksheet[cellAddress].s = {
+                    fill: { fgColor: { rgb: 'FF6600' } },
+                    font: { bold: true, color: { rgb: '000000' } },
+                    alignment: { horizontal: 'center', vertical: 'center' }
+                };
+            }
+        }
+        worksheet['!cols'] = [
+            { wch: 24 },
+            { wch: 14 },
+            { wch: 18 },
+            { wch: 18 },
+            { wch: 40 },
+            { wch: 20 },
+            { wch: 40 },
+            { wch: 28 }
+        ];
+        for (let index = 1; index < rows.length; index++) {
+            for (const column of [0, 1]) {
+                const cellAddress = XLSX.utils.encode_cell({ r: index, c: column });
+                if (worksheet[cellAddress]) worksheet[cellAddress].z = '@';
+            }
+        }
+
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'ORDER BATAL SHOPEE');
+        XLSX.writeFile(workbook, 'Hasil_Cek_Order_Batal_Shopee.xlsx');
+    }
+
+    function readExcel(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array', raw: false });
+                    let targetSheetName = workbook.SheetNames.find(name =>
+                        normalizeText(name).includes('order')
+                    );
+                    if (!targetSheetName) {
+                        targetSheetName = workbook.SheetNames.find(name =>
+                            normalizeText(name).includes('sheet') || normalizeText(name).includes('data')
+                        ) || workbook.SheetNames[0];
+                    }
+                    const worksheet = workbook.Sheets[targetSheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: false });
+                    resolve(jsonData);
+                } catch (err) {
+                    reject(err);
+                }
+            };
+            reader.onerror = (error) => reject(error);
+            reader.readAsArrayBuffer(file);
+        });
+    }
+
+    function getFilteredData() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const statusFilter = document.getElementById('statusFilter').value;
+        const sortSelect = document.getElementById('sortSelect').value;
+
+        let filtered = processedData.filter(item => {
+            const matchesQuery = !query ||
+                item.noOrder.toLowerCase().includes(query) ||
+                item.namaGudang.toLowerCase().includes(query) ||
+                item.asalToko.toLowerCase().includes(query) ||
+                item.waktuDibuat.toLowerCase().includes(query) ||
+                item.waktuKirim.toLowerCase().includes(query) ||
+                item.status.toLowerCase().includes(query);
+            const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
+            return matchesQuery && matchesStatus;
+        });
+
+        filtered.sort((a, b) => {
+            switch (sortSelect) {
+                case 'time-oldest':
+                    return new Date(a.waktuDibuat || 0) - new Date(b.waktuDibuat || 0);
+                case 'branch-asc':
+                default:
+                    return a.namaGudang.localeCompare(b.namaGudang, undefined, { sensitivity: 'base' }) ||
+                        a.noOrder.localeCompare(b.noOrder, undefined, { numeric: true, sensitivity: 'base' });
+            }
+        });
+
+        return filtered;
+    }
+
+    function renderTable(data) {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        updateWhatsAppSheetOptions();
+
+        if (!data.length) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align:center; color:#94a3b8; padding: 25px;">
+                        Tidak ada data yang cocok dengan filter saat ini.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        data.forEach(item => {
+            const tr = document.createElement('tr');
+            const badgeClass = item.status === 'SUDAH INFO' ? 'badge-sudah' : 'badge-belum';
+
+            tr.innerHTML = `
+                <td style="font-family: monospace; font-weight: 600;">${item.noOrder}</td>
+                <td>${item.namaGudang}</td>
+                <td><span class="badge badge-toko">${item.asalToko}</span></td>
+                <td>${item.waktuDibuat}</td>
+                <td>${item.waktuKirim}</td>
+                <td><span class="badge ${badgeClass}">${item.status}</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function applyFilters() {
+        renderTable(getFilteredData());
+    }
+
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('statusFilter').value = 'all';
+        document.getElementById('sortSelect').value = 'branch-asc';
+        renderTable(getFilteredData());
+    }
+
+    async function prosesPengecekan() {
+        const fileLamaInput = document.getElementById('fileLama');
+        const textLamaInput = document.getElementById('textLama').value;
+
+        const tokoList = [
+            { id: 'fileSPM', namaToko: 'Shopee SPM' },
+            { id: 'fileHeloskin', namaToko: 'Shopee Heloskin' },
+            { id: 'fileNRG', namaToko: 'Shopee NRG' },
+            { id: 'fileLiquid', namaToko: 'Shopee Liquid' },
+            { id: 'fileMomBaby', namaToko: 'Shopee Mom&Baby' },
+            { id: 'fileYOA', namaToko: 'Shopee YOA' },
+            { id: 'fileFashion', namaToko: 'Shopee Fashion' },
+            { id: 'fileYOEL', namaToko: 'Shopee YOEL' }
+        ];
+
+        let anyFileUploaded = tokoList.some(item => {
+            const input = document.getElementById(item.id);
+            return input && input.files.length > 0;
+        });
+
+        if (!anyFileUploaded) {
+            alert('Harap upload setidaknya 1 File Excel Shopee Baru!');
+            return;
+        }
+
+        const dictLama = new Set();
+
+        if (textLamaInput.trim() !== "") {
+            const lines = textLamaInput.split('\n');
+            lines.forEach(line => {
+                const cleaned = normalizeShopeeOrder(line);
+                if (cleaned) dictLama.add(cleaned);
+            });
+        }
+
+        if (fileLamaInput.files.length > 0) {
+            try {
+                const dataLama = await readExcel(fileLamaInput.files[0]);
+                dataLama.forEach(row => {
+                    const noOrder = normalizeShopeeOrder(row[0]);
+                    if (noOrder) dictLama.add(noOrder);
+                });
+            } catch (e) {
+                console.error('Gagal membaca file data lama:', e);
+            }
+        }
+
+        if (dictLama.size === 0) {
+            if (!confirm('Data Lama acuan masih kosong. Melanjutkan akan membuat semua order berstatus BELUM INFO. Lanjutkan?')) {
+                return;
+            }
+        }
+
+        const dictOrderShopee = new Set();
+        processedData = [];
+
+        let totalOrder = 0;
+        let sudahInfo = 0;
+        let belumInfo = 0;
+
+        for (const toko of tokoList) {
+            const inputElement = document.getElementById(toko.id);
+            if (inputElement && inputElement.files.length > 0) {
+                try {
+                    const dataBaru = await readExcel(inputElement.files[0]);
+
+                    if (dataBaru && dataBaru.length >= 2) {
+                        const headers = dataBaru[0].map(h => String(h || '').trim().toLowerCase());
+
+                        let idxNoOrder = 0;
+                        let idxWaktuKirim = 6;
+                        let idxWaktuDibuat = toko.id === 'fileSPM' ? 11 : 9;
+                        let idxGudang = -1;
+
+                        headers.forEach((h, idx) => {
+                            if (h.includes('gudang') || h.includes('cabang') || h.includes('nama gudang')) {
+                                idxGudang = idx;
+                            }
+                            if (h.includes('no. pesanan') || h.includes('no pesanan') || h.includes('no order') || h.includes('nomor pesanan')) {
+                                idxNoOrder = idx;
+                            }
+                            if (h.includes('harus dikirimkan sebelum') || h.includes('dikirim sebelum') || h.includes('deadline') || h.includes('waktu kirim')) {
+                                idxWaktuKirim = idx;
+                            }
+                        });
+
+                        if (idxGudang === -1) {
+                            idxGudang = dataBaru[0].length > 32 ? 32 : 27;
+                        }
+
+                        for (let i = 1; i < dataBaru.length; i++) {
+                            const row = dataBaru[i];
+                            if (String(row[1] || '').trim() !== 'Perlu Dikirim') continue;
+
+                            const noOrder = normalizeShopeeOrder(row[idxNoOrder]);
+
+                            if (noOrder && !dictOrderShopee.has(noOrder)) {
+                                dictOrderShopee.add(noOrder);
+
+                                let waktuKirim = row[idxWaktuKirim] ? String(row[idxWaktuKirim]).trim() : '-';
+                                let waktuDibuat = row[idxWaktuDibuat] ? String(row[idxWaktuDibuat]).trim() : '-';
+                                let namaGudang = row[idxGudang] !== undefined && row[idxGudang] !== null ? String(row[idxGudang]).trim() : '';
+
+                                if (toko.id !== 'fileSPM' || !namaGudang || namaGudang === '0' || namaGudang === '-') {
+                                    namaGudang = 'YOS STREAMVERSE';
+                                }
+
+                                const isSudahInfo = dictLama.has(noOrder);
+                                const status = isSudahInfo ? 'SUDAH INFO' : 'BELUM INFO';
+
+                                if (isSudahInfo) sudahInfo++;
+                                else belumInfo++;
+
+                                totalOrder++;
+
+                                processedData.push({
+                                    noOrder: noOrder,
+                                    namaGudang: namaGudang,
+                                    asalToko: toko.namaToko,
+                                    waktuDibuat: waktuDibuat,
+                                    waktuKirim: waktuKirim,
+                                    status: status
+                                });
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error(`Gagal membaca file dari toko ${toko.namaToko}:`, e);
+                }
+            }
+        }
+
+        document.getElementById('statTotal').innerText = totalOrder.toLocaleString();
+        document.getElementById('statSudah').innerText = sudahInfo.toLocaleString();
+        document.getElementById('statBelum').innerText = belumInfo.toLocaleString();
+
+        renderTable(getFilteredData());
+        document.getElementById('resultPanel').classList.remove('hidden');
+    }
+
+    function updateWhatsAppSheetOptions() {
+        const select = document.getElementById('whatsappSheetSelect');
+        const selectedValue = select.value;
+        const warehouseNames = [...new Set(getFilteredData().map(item => item.namaGudang || 'UNKNOWN'))]
+            .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+
+        select.replaceChildren(new Option('Pilih gudang', ''));
+        warehouseNames.forEach(name => select.add(new Option(name, name)));
+        if (warehouseNames.includes(selectedValue)) select.value = selectedValue;
+    }
+
+    function buildWhatsAppTemplate(rows) {
+        const templateGroups = [...groupTemplateOrders(rows).values()];
+        const isYosStreamverse = String(rows[0]?.namaGudang || '').trim().toUpperCase() === 'YOS STREAMVERSE';
+        const greeting = isYosStreamverse
+            ? 'Berikut info order shopee baru :'
+            : 'Info pak/bu, order shopee baru berikut :';
+
+        return templateGroups.map((group, index) => {
+            const orderLines = group.orders.map(item => {
+                const extraInfo = String(item.namaGudang).trim().toUpperCase() === 'YOS STREAMVERSE'
+                    ? `\n${item.asalToko}`
+                    : '';
+                return `${item.noOrder}${extraInfo}`;
+            });
+            return [
+                ...(index === 0 ? [greeting] : []),
+                `* Order masuk : ${group.orderDateText} ${group.timeTag}`,
+                `* Batas Kirim : ${group.kirimRange} 23:59`,
+                ...orderLines,
+                ...(index === templateGroups.length - 1 ? ['', 'Terima kasih'] : [])
+            ].join('\n');
+        }).join('\n');
+    }
+
+    function openWhatsAppTemplate() {
+        const warehouseName = document.getElementById('whatsappSheetSelect').value;
+        if (!warehouseName) {
+            alert('Pilih gudang terlebih dahulu.');
+            return;
+        }
+
+        const rows = getFilteredData().filter(item => (item.namaGudang || 'UNKNOWN') === warehouseName);
+        if (!rows.length) {
+            alert('Tidak ada order untuk gudang yang dipilih.');
+            return;
+        }
+
+        const url = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppTemplate(rows))}`;
+        window.open(url, '_blank');
+    }
+
+    function sanitizeSheetName(name) {
+        const raw = String(name || 'UNKNOWN').trim();
+        const cleaned = raw.replace(/[\\/*?:\[\]]/g, '').replace(/\s+/g, ' ').slice(0, 31);
+        return cleaned || 'UNKNOWN';
+    }
+
+    function parseTemplateDate(value) {
+        const text = String(value || '').trim();
+        if (!text || text === '-') return null;
+
+        let match = text.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+        if (match) {
+            const [, year, month, day, hour = '0', minute = '0', second = '0'] = match;
+            return new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second));
+        }
+
+        match = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+        if (match) {
+            const [, day, month, year, hour = '0', minute = '0', second = '0'] = match;
+            return new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second));
+        }
+
+        const parsed = new Date(text.replace(' ', 'T'));
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function formatTemplateDate(value) {
+        const text = String(value || '').trim();
+        const asDate = parseTemplateDate(text);
+        if (!asDate) return text || '-';
+        const day = String(asDate.getDate()).padStart(2, '0');
+        const month = String(asDate.getMonth() + 1).padStart(2, '0');
+        const year = asDate.getFullYear();
+        return `${day}/${month}/${year}`;
+    }
+
+    function formatTemplateTimeTag(value) {
+        const text = String(value).trim();
+        const asDate = parseTemplateDate(text);
+        if (asDate) return asDate.getHours() < 12 ? '<12:00' : '>12:00';
+
+        const timeMatch = text.match(/(\d{1,2})(?::|\.|,)?(\d{2})/);
+        if (timeMatch) {
+            const hour = Number(timeMatch[1]);
+            return hour < 12 ? '<12:00' : '>12:00';
+        }
+
+        return '>12:00';
+    }
+
+    function groupTemplateOrders(rows) {
+        const templateGroups = new Map();
+        rows.forEach(item => {
+            const orderDateText = formatTemplateDate(item.waktuDibuat);
+            const timeTag = formatTemplateTimeTag(item.waktuDibuat);
+            const groupKey = `${orderDateText}|${timeTag}`;
+            if (!templateGroups.has(groupKey)) {
+                templateGroups.set(groupKey, { orderDateText, timeTag, orders: [] });
+            }
+            templateGroups.get(groupKey).orders.push(item);
+        });
+
+        templateGroups.forEach(group => {
+            const deadlines = group.orders
+                .map(item => parseTemplateDate(item.waktuKirim))
+                .filter(Boolean)
+                .map(date => new Date(date.getFullYear(), date.getMonth(), date.getDate()))
+                .sort((a, b) => a - b);
+            const firstDeadline = deadlines[0];
+            const lastDeadline = deadlines[deadlines.length - 1];
+
+            if (!firstDeadline) {
+                group.kirimRange = formatTemplateDate(group.orders[0].waktuKirim);
+                return;
+            }
+
+            const formatDate = date => formatTemplateDate(
+                `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
+            );
+            const firstText = formatDate(firstDeadline);
+            const lastText = formatDate(lastDeadline);
+            group.kirimRange = firstText === lastText ? firstText : `${firstText} s.d. ${lastText}`;
+        });
+
+        return templateGroups;
+    }
+
+    function buildExcelSheet(rows, sheetName, withTemplate = false) {
+        const header = ['NO ORDER', 'NAMA GUDANG', 'ASAL FILE SHOPEE', 'WAKTU PESANAN DIBUAT', 'HARUS DIKIRIM SEBELUM', 'STATUS INFO'];
+        const wsData = [header];
+        const colWidths = [18, 18, 22, 22, 18, 14];
+
+        rows.forEach(item => {
+            wsData.push([
+                item.noOrder,
+                item.namaGudang,
+                item.asalToko,
+                item.waktuDibuat,
+                item.waktuKirim,
+                item.status
+            ]);
+
+            colWidths[0] = Math.max(colWidths[0], String(item.noOrder).length + 3);
+            colWidths[1] = Math.max(colWidths[1], String(item.namaGudang).length + 3);
+            colWidths[2] = Math.max(colWidths[2], String(item.asalToko).length + 3);
+            colWidths[3] = Math.max(colWidths[3], String(item.waktuDibuat).length + 3);
+            colWidths[4] = Math.max(colWidths[4], String(item.waktuKirim).length + 3);
+            colWidths[5] = Math.max(colWidths[5], String(item.status).length + 3);
+        });
+
+        if (withTemplate) {
+            const templateGroups = [...groupTemplateOrders(rows).values()];
+            const isYosStreamverse = String(rows[0]?.namaGudang || '').trim().toUpperCase() === 'YOS STREAMVERSE';
+            const greeting = isYosStreamverse
+                ? 'Berikut info order shopee baru :'
+                : 'Info pak/bu, order shopee baru berikut :';
+
+            templateGroups.forEach((group, index) => {
+                if (index === 0) {
+                    wsData.push(['']);
+                    wsData.push([greeting]);
+                }
+                wsData.push([`* Order masuk : ${group.orderDateText} ${group.timeTag}`]);
+                wsData.push([`* Batas Kirim : ${group.kirimRange} 23:59`]);
+                group.orders.forEach(item => {
+                    const orderRow = [item.noOrder];
+                    if (String(item.namaGudang).trim().toUpperCase() === 'YOS STREAMVERSE') {
+                        orderRow.push(item.asalToko);
+                    }
+                    wsData.push(orderRow);
+                });
+                if (index === templateGroups.length - 1) {
+                    wsData.push(['']);
+                    wsData.push(['terima kasih']);
+                }
+            });
+        }
+
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        ws['!cols'] = colWidths.map(w => ({ wch: w }));
+
+        const range = XLSX.utils.decode_range(ws['!ref']);
+        for (let C = range.s.c; C <= range.e.c; ++C) {
+            const headerCell = XLSX.utils.encode_cell({ r: 0, c: C });
+            if (ws[headerCell]) {
+                ws[headerCell].s = {
+                    fill: { fgColor: { rgb: 'FF6600' } },
+                    font: { bold: true, color: { rgb: '000000' } },
+                    alignment: { horizontal: 'center', vertical: 'center' }
+                };
+            }
+        }
+
+        for (let R = range.s.r; R <= range.e.r; ++R) {
+            const cellRef = XLSX.utils.encode_cell({ c: 0, r: R });
+            if (ws[cellRef]) ws[cellRef].z = '@';
+        }
+
+        if (sheetName) {
+            ws.__sheetName = sheetName;
+        }
+
+        return ws;
+    }
+
+    function exportToExcel() {
+        const rows = getFilteredData();
+        if (!rows.length) return;
+
+        const groupedRows = {};
+        rows.forEach(item => {
+            const sheetKey = sanitizeSheetName(item.namaGudang || 'UNKNOWN');
+            if (!groupedRows[sheetKey]) {
+                groupedRows[sheetKey] = [];
+            }
+            groupedRows[sheetKey].push(item);
+        });
+
+        const wb = XLSX.utils.book_new();
+        const summarySheet = buildExcelSheet(rows, 'REKAP SEMUA ORDER', false);
+        XLSX.utils.book_append_sheet(wb, summarySheet, 'REKAP SEMUA ORDER');
+
+        Object.entries(groupedRows).forEach(([sheetName, items]) => {
+            const ws = buildExcelSheet(items, sheetName, true);
+            XLSX.utils.book_append_sheet(wb, ws, sheetName);
+        });
+
+        XLSX.writeFile(wb, 'Hasil_Cek_Order_Shopee_Gabungan.xlsx');
+    }
+</script>
+
+
+<script>
+/* ===== PENGATURAN VISUAL DASHBOARD (TERPISAH DARI LOGIKA CEK ORDER) ===== */
+(() => {
+    const beamPath = document.getElementById('yogya-y-beam');
+    const glowPath = document.getElementById('yogya-y-glow');
+    const ghostPath = document.getElementById('yogya-y-ghost');
+    const headDot = document.getElementById('yogya-y-dot');
+    const panel = document.getElementById('settingsPanel');
+    const trigger = document.getElementById('settingsTrigger');
+    const status = document.getElementById('settingsStatus');
+    const storageKey = 'yogyaDashboardVisualSettings';
+    const defaults = { color: 'blue', speed: 'normal' };
+
+    let saved = { ...defaults };
+    let draft = { ...defaults };
+    let progress = 0;
+    let lastTime = null;
+    let speedMultiplier = 1;
+    const totalLength = beamPath.getTotalLength();
+    const trailLength = totalLength * 0.42;
+    const gapLength = totalLength - trailLength;
+
+    [beamPath, glowPath].forEach(el => {
+        el.style.strokeDasharray = `${trailLength} ${gapLength}`;
+        el.style.strokeDashoffset = '0';
+    });
+
+    function animate(timestamp) {
+        if (lastTime === null) lastTime = timestamp;
+        const delta = (timestamp - lastTime) / 1000;
+        lastTime = timestamp;
+
+        if (speedMultiplier > 0) {
+            progress = (progress + delta / (6.5 / speedMultiplier)) % 1;
+            const distance = progress * totalLength;
+            const offset = -(distance - trailLength);
+            beamPath.style.strokeDashoffset = offset;
+            glowPath.style.strokeDashoffset = offset;
+            const point = beamPath.getPointAtLength(distance);
+            headDot.setAttribute('cx', point.x.toFixed(2));
+            headDot.setAttribute('cy', point.y.toFixed(2));
+        }
+        requestAnimationFrame(animate);
+    }
+
+    function applyColor(mode) {
+        const tri = mode === 'tri';
+        document.body.classList.toggle('mode-yogya-tri', tri);
+        const gradient = tri ? 'url(#gradYogyaTri)' : 'url(#gradElectricBlue)';
+        beamPath.setAttribute('stroke', gradient);
+        glowPath.setAttribute('stroke', gradient);
+        ghostPath.setAttribute('stroke', tri ? 'rgba(250,204,21,.16)' : 'rgba(96,165,250,.16)');
+        headDot.setAttribute('fill', tri ? '#fef08a' : '#e0f2fe');
+    }
+
+    function applySpeed(mode) {
+        if (mode === 'normal') {
+            speedMultiplier = 1;
+            document.body.style.setProperty('--bg-speed', '14s');
+            document.body.classList.remove('anim-paused');
+        } else if (mode === 'fast') {
+            speedMultiplier = 2.4;
+            document.body.style.setProperty('--bg-speed', '6s');
+            document.body.classList.remove('anim-paused');
+        } else {
+            speedMultiplier = 0;
+            document.body.classList.add('anim-paused');
+        }
+    }
+
+    function apply(settings) {
+        applyColor(settings.color);
+        applySpeed(settings.speed);
+    }
+
+    function updateButtons() {
+        document.querySelectorAll('[data-color]').forEach(button => {
+            const active = button.dataset.color === draft.color;
+            button.classList.toggle('selected', active);
+            button.classList.toggle('tri', active && draft.color === 'tri');
+            button.setAttribute('aria-pressed', String(active));
+        });
+        document.querySelectorAll('[data-speed]').forEach(button => {
+            const active = button.dataset.speed === draft.speed;
+            button.classList.toggle('selected', active);
+            button.setAttribute('aria-pressed', String(active));
+        });
+    }
+
+    try {
+        const stored = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        if (stored && ['blue','tri'].includes(stored.color) &&
+            ['normal','fast','pause'].includes(stored.speed)) {
+            saved = { color: stored.color, speed: stored.speed };
+        }
+    } catch (error) {
+        console.warn('Pengaturan visual tidak dapat dibaca:', error);
+    }
+
+    draft = { ...saved };
+    apply(saved);
+    updateButtons();
+    requestAnimationFrame(animate);
+
+    document.querySelectorAll('[data-color]').forEach(button => {
+        button.addEventListener('click', () => {
+            draft.color = button.dataset.color;
+            updateButtons();
+            status.textContent = 'Pilihan belum diterapkan. Tekan Simpan Pengaturan.';
+            status.classList.remove('saved');
+        });
+    });
+
+    document.querySelectorAll('[data-speed]').forEach(button => {
+        button.addEventListener('click', () => {
+            draft.speed = button.dataset.speed;
+            updateButtons();
+            status.textContent = 'Pilihan belum diterapkan. Tekan Simpan Pengaturan.';
+            status.classList.remove('saved');
+        });
+    });
+
+    function closePanel() {
+        panel.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    trigger.addEventListener('click', () => {
+        if (panel.classList.contains('open')) {
+            closePanel();
+        } else {
+            draft = { ...saved };
+            updateButtons();
+            panel.classList.add('open');
+            trigger.setAttribute('aria-expanded', 'true');
+        }
+    });
+
+    document.getElementById('settingsClose').addEventListener('click', closePanel);
+    document.getElementById('settingsCancel').addEventListener('click', () => {
+        draft = { ...saved };
+        updateButtons();
+        closePanel();
+    });
+
+    document.getElementById('settingsSave').addEventListener('click', () => {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(draft));
+            saved = { ...draft };
+            apply(saved);
+            status.textContent = '✓ Pengaturan berhasil disimpan dan dikunci.';
+            status.classList.add('saved');
+            updateButtons();
+            closePanel();
+        } catch (error) {
+            status.textContent = 'Gagal menyimpan. Periksa pengaturan browser.';
+            status.classList.remove('saved');
+        }
+    });
+
+    document.addEventListener('click', event => {
+        if (!panel.contains(event.target) && !trigger.contains(event.target)) closePanel();
+    });
+})();
+</script>
+
+</body>
+</html>
