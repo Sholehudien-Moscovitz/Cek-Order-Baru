@@ -360,9 +360,255 @@
             .toolbar-actions { flex-wrap: wrap; }
             .toolbar-search-row input { flex: 1 1 180px; }
         }
-    </style>
+    
+/* ===== VISUAL DASHBOARD YOGYA: BACKGROUND + DARK GLASS ===== */
+:root {
+    --bg-speed: 14s;
+}
+body {
+    background: linear-gradient(-45deg, #090d16, #0f172a, #1e1b4b, #0d2035, #0b1324);
+    background-size: 350% 350%;
+    animation: midnightGradientFlow var(--bg-speed) ease-in-out infinite;
+    position: relative;
+    overflow-x: hidden;
+}
+body::before { display: none !important; }
+@keyframes midnightGradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+body.anim-paused { animation-play-state: paused; }
+
+.ambient-layer {
+    position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden;
+}
+.orb {
+    position: absolute; border-radius: 50%; filter: blur(100px); opacity: .42;
+}
+.orb-1 {
+    width: 440px; height: 440px; top: 5%; left: 10%;
+    background: radial-gradient(circle, rgba(59,130,246,.5), transparent 70%);
+    animation: floatOrb1 16s ease-in-out infinite alternate;
+}
+.orb-2 {
+    width: 460px; height: 460px; bottom: 5%; right: 10%;
+    background: radial-gradient(circle, rgba(99,102,241,.48), transparent 70%);
+    animation: floatOrb2 18s ease-in-out infinite alternate;
+}
+@keyframes floatOrb1 {
+    from { transform: translate(0,0) scale(1); }
+    to { transform: translate(80px,50px) scale(1.15); }
+}
+@keyframes floatOrb2 {
+    from { transform: translate(0,0) scale(1.08); }
+    to { transform: translate(-90px,-60px) scale(.95); }
+}
+body.mode-yogya-tri .orb-1 {
+    background: radial-gradient(circle, rgba(250,204,21,.28), transparent 70%);
+}
+body.mode-yogya-tri .orb-2 {
+    background: radial-gradient(circle, rgba(22,163,74,.28), transparent 70%);
+}
+.y-beam-backdrop {
+    position: fixed; inset: 0; display: flex; align-items: center;
+    justify-content: center; pointer-events: none; z-index: -1; overflow: hidden;
+}
+.y-beam-svg {
+    width: min(94vw,760px); height: min(94vh,760px); overflow: visible;
+    filter: drop-shadow(0 0 18px rgba(56,189,248,.28));
+}
+body.mode-yogya-tri .y-beam-svg {
+    filter: drop-shadow(0 0 20px rgba(250,204,21,.24));
+}
+
+/* Seluruh panel data menggunakan konsep gelap Glassmorphism.
+   Struktur, teks, input, tombol, dan data tabel tetap dari kode asli. */
+.container { position: relative; z-index: 1; }
+.card, .stat-card {
+    background: rgba(15,23,42,.78) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(96,165,250,.26) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 45px rgba(0,0,0,.35),
+                0 0 25px rgba(56,189,248,.08),
+                inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+body.mode-yogya-tri .card,
+body.mode-yogya-tri .stat-card {
+    border-color: rgba(250,204,21,.26) !important;
+}
+.shopee-item {
+    background: rgba(8,15,30,.72) !important;
+    border-color: rgba(96,165,250,.2) !important;
+}
+.table-container {
+    border-color: rgba(96,165,250,.28) !important;
+    box-shadow: 0 12px 30px rgba(0,0,0,.25);
+}
+table { background: rgba(15,23,42,.88) !important; }
+td { color: #e2e8f0; }
+tr:nth-child(even) { background-color: rgba(255,255,255,.035) !important; }
+input[type="file"], input[type="text"], textarea, select {
+    background-color: rgba(8,15,30,.88) !important;
+    color: #f8fafc !important;
+    border-color: rgba(96,165,250,.25) !important;
+}
+.view-switcher button {
+    border-radius: 9px;
+}
+.footer-copyright {
+    position: relative;
+    z-index: 1;
+    border-top-color: rgba(148,163,184,.2) !important;
+}
+
+/* ===== FLOATING VISUAL SETTINGS ===== */
+.settings-trigger {
+    position: fixed; right: 22px; bottom: 22px; width: 50px; height: 50px;
+    border-radius: 50%; border: 1px solid rgba(255,255,255,.2);
+    background: rgba(15,23,42,.92); backdrop-filter: blur(14px);
+    color: white; font-size: 20px; cursor: pointer; z-index: 1100;
+    padding: 0; display: grid; place-items: center;
+    box-shadow: 0 8px 25px rgba(0,0,0,.4); transition: all .25s ease;
+}
+.settings-trigger:hover {
+    transform: rotate(45deg) scale(1.08);
+    background: #1e3a8a; border-color: #60a5fa;
+}
+.settings-panel {
+    position: fixed; right: 22px; bottom: 84px;
+    width: min(340px,calc(100vw - 32px)); padding: 20px;
+    background: rgba(15,23,42,.97); color: #f8fafc;
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(96,165,250,.3); border-radius: 18px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.55); z-index: 1100;
+    opacity: 0; visibility: hidden; transform: translateY(12px) scale(.97);
+    transform-origin: bottom right; transition: all .25s ease;
+}
+.settings-panel.open {
+    opacity: 1; visibility: visible; transform: translateY(0) scale(1);
+}
+.settings-header {
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;
+}
+.settings-header h3 { color:white; font-size:16px; margin:0; border:0; padding:0; }
+.settings-close {
+    background:transparent; border:0; color:#94a3b8; font-size:21px;
+    padding:0 5px; box-shadow:none;
+}
+.setting-section { margin-bottom:19px; }
+.setting-label {
+    color:#cbd5e1; font-size:12px; font-weight:700; display:block; margin-bottom:9px;
+}
+.setting-options { display:flex; gap:7px; }
+.settings-panel .setting-option {
+    flex:1; padding:10px 5px; border:1px solid rgba(255,255,255,.13);
+    border-radius:9px; background:rgba(255,255,255,.04); color:#cbd5e1;
+    font-size:11px; font-weight:600; cursor:pointer; box-shadow:none;
+}
+.settings-panel .setting-option:hover { background:rgba(255,255,255,.1); }
+.settings-panel .setting-option.selected {
+    background:rgba(59,130,246,.2); border-color:#60a5fa; color:#93c5fd;
+}
+.settings-panel .setting-option.selected.tri {
+    background:rgba(250,204,21,.15); border-color:#eab308; color:#fde047;
+}
+.setting-description { color:#94a3b8; font-size:10px; margin:7px 0 0; }
+.settings-actions { display:flex; gap:8px; margin-top:18px; }
+.settings-panel .settings-save {
+    flex:1; padding:11px; border:0; border-radius:9px;
+    background:linear-gradient(135deg,#2563eb,#4f46e5); color:white;
+    font-weight:700; cursor:pointer; font-size:12px; box-shadow:none;
+}
+.settings-panel .settings-cancel {
+    padding:11px 13px; border:1px solid rgba(255,255,255,.15);
+    border-radius:9px; background:transparent; color:#cbd5e1;
+    cursor:pointer; font-size:12px; box-shadow:none;
+}
+.settings-status { text-align:center; font-size:10px; color:#94a3b8; margin:12px 0 0; }
+.settings-status.saved { color:#4ade80; }
+
+@media (max-width:700px) {
+    .settings-trigger { right:15px; bottom:15px; }
+    .settings-panel { right:15px; bottom:75px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body, .orb, .settings-panel { animation:none; transition:none; }
+}
+
+</style>
 </head>
 <body>
+
+<!-- Background animasi visual dashboard; tidak mengubah konten aplikasi -->
+<div class="ambient-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+</div>
+<div class="y-beam-backdrop" aria-hidden="true">
+<svg class="y-beam-svg" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+    <linearGradient id="gradElectricBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="gradYogyaTri" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#facc15"/><stop offset="50%" stop-color="#22c55e"/><stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="5.5" result="blur1"/>
+        <feGaussianBlur stdDeviation="12" result="blur2"/>
+        <feMerge><feMergeNode in="blur2"/><feMergeNode in="blur1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+</defs>
+<path id="yogya-y-ghost" d="M300 232 L402 102 C414 87 434 85 450 95 L486 118 C502 128 506 149 494 164 L346 346 L346 502 C346 521 331 536 312 536 L288 536 C269 536 254 521 254 502 L254 346 L106 164 C94 149 98 128 114 118 L150 95 C166 85 186 87 198 102 Z" stroke="rgba(96,165,250,.16)" stroke-width="2.5" stroke-linejoin="round"/>
+<path id="yogya-y-glow" d="M300 232 L402 102 C414 87 434 85 450 95 L486 118 C502 128 506 149 494 164 L346 346 L346 502 C346 521 331 536 312 536 L288 536 C269 536 254 521 254 502 L254 346 L106 164 C94 149 98 128 114 118 L150 95 C166 85 186 87 198 102 Z" stroke="url(#gradElectricBlue)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".45" filter="url(#neonGlow)"/>
+<path id="yogya-y-beam" d="M300 232 L402 102 C414 87 434 85 450 95 L486 118 C502 128 506 149 494 164 L346 346 L346 502 C346 521 331 536 312 536 L288 536 C269 536 254 521 254 502 L254 346 L106 164 C94 149 98 128 114 118 L150 95 C166 85 186 87 198 102 Z" stroke="url(#gradElectricBlue)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonGlow)"/>
+<circle id="yogya-y-dot" cx="300" cy="232" r="5.5" fill="#e0f2fe" filter="url(#neonGlow)"/>
+</svg>
+</div>
+
+<button class="settings-trigger" id="settingsTrigger" type="button"
+        aria-label="Pengaturan tampilan" aria-expanded="false" title="Pengaturan Tampilan">
+    <i class="fa-solid fa-gear"></i>
+</button>
+
+<div class="settings-panel" id="settingsPanel" aria-label="Pengaturan tampilan">
+    <div class="settings-header">
+        <h3><i class="fa-solid fa-sliders"></i> Pengaturan Tampilan</h3>
+        <button class="settings-close" id="settingsClose" type="button" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="setting-section">
+        <label class="setting-label"><i class="fa-solid fa-palette"></i> Warna Animasi Huruf Y</label>
+        <div class="setting-options">
+            <button type="button" class="setting-option" data-color="blue"><i class="fa-solid fa-circle" style="color:#60a5fa"></i> Electric Blue</button>
+            <button type="button" class="setting-option" data-color="tri"><i class="fa-solid fa-circle" style="color:#22c55e"></i> Tri-Warna</button>
+        </div>
+        <p class="setting-description">Pilih gradasi cahaya background dan garis Y.</p>
+    </div>
+    <div class="setting-section">
+        <label class="setting-label"><i class="fa-solid fa-gauge-high"></i> Kecepatan Animasi</label>
+        <div class="setting-options">
+            <button type="button" class="setting-option" data-speed="normal">Normal</button>
+            <button type="button" class="setting-option" data-speed="fast">Cepat</button>
+            <button type="button" class="setting-option" data-speed="pause">Jeda</button>
+        </div>
+    </div>
+    <div class="setting-section">
+        <label class="setting-label"><i class="fa-solid fa-window-maximize"></i> Panel Data</label>
+        <div class="setting-options">
+            <button type="button" class="setting-option selected" disabled><i class="fa-solid fa-moon"></i> Dark Glass</button>
+        </div>
+        <p class="setting-description">Konsep gelap permanen. Isi dan data aplikasi tetap sama.</p>
+    </div>
+    <div class="settings-actions">
+        <button class="settings-save" id="settingsSave" type="button"><i class="fa-solid fa-lock"></i> Simpan Pengaturan</button>
+        <button class="settings-cancel" id="settingsCancel" type="button">Batal</button>
+    </div>
+    <p class="settings-status" id="settingsStatus">Pengaturan tersimpan akan tetap aktif.</p>
+</div>
+
 
 <div class="container">
     <h1>Cek Order Shopee Multi-Toko</h1>
@@ -1347,6 +1593,173 @@
 
         XLSX.writeFile(wb, 'Hasil_Cek_Order_Shopee_Gabungan.xlsx');
     }
+</script>
+
+
+<script>
+/* ===== PENGATURAN VISUAL DASHBOARD (TERPISAH DARI LOGIKA CEK ORDER) ===== */
+(() => {
+    const beamPath = document.getElementById('yogya-y-beam');
+    const glowPath = document.getElementById('yogya-y-glow');
+    const ghostPath = document.getElementById('yogya-y-ghost');
+    const headDot = document.getElementById('yogya-y-dot');
+    const panel = document.getElementById('settingsPanel');
+    const trigger = document.getElementById('settingsTrigger');
+    const status = document.getElementById('settingsStatus');
+    const storageKey = 'yogyaDashboardVisualSettings';
+    const defaults = { color: 'blue', speed: 'normal' };
+
+    let saved = { ...defaults };
+    let draft = { ...defaults };
+    let progress = 0;
+    let lastTime = null;
+    let speedMultiplier = 1;
+    const totalLength = beamPath.getTotalLength();
+    const trailLength = totalLength * 0.42;
+    const gapLength = totalLength - trailLength;
+
+    [beamPath, glowPath].forEach(el => {
+        el.style.strokeDasharray = `${trailLength} ${gapLength}`;
+        el.style.strokeDashoffset = '0';
+    });
+
+    function animate(timestamp) {
+        if (lastTime === null) lastTime = timestamp;
+        const delta = (timestamp - lastTime) / 1000;
+        lastTime = timestamp;
+
+        if (speedMultiplier > 0) {
+            progress = (progress + delta / (6.5 / speedMultiplier)) % 1;
+            const distance = progress * totalLength;
+            const offset = -(distance - trailLength);
+            beamPath.style.strokeDashoffset = offset;
+            glowPath.style.strokeDashoffset = offset;
+            const point = beamPath.getPointAtLength(distance);
+            headDot.setAttribute('cx', point.x.toFixed(2));
+            headDot.setAttribute('cy', point.y.toFixed(2));
+        }
+        requestAnimationFrame(animate);
+    }
+
+    function applyColor(mode) {
+        const tri = mode === 'tri';
+        document.body.classList.toggle('mode-yogya-tri', tri);
+        const gradient = tri ? 'url(#gradYogyaTri)' : 'url(#gradElectricBlue)';
+        beamPath.setAttribute('stroke', gradient);
+        glowPath.setAttribute('stroke', gradient);
+        ghostPath.setAttribute('stroke', tri ? 'rgba(250,204,21,.16)' : 'rgba(96,165,250,.16)');
+        headDot.setAttribute('fill', tri ? '#fef08a' : '#e0f2fe');
+    }
+
+    function applySpeed(mode) {
+        if (mode === 'normal') {
+            speedMultiplier = 1;
+            document.body.style.setProperty('--bg-speed', '14s');
+            document.body.classList.remove('anim-paused');
+        } else if (mode === 'fast') {
+            speedMultiplier = 2.4;
+            document.body.style.setProperty('--bg-speed', '6s');
+            document.body.classList.remove('anim-paused');
+        } else {
+            speedMultiplier = 0;
+            document.body.classList.add('anim-paused');
+        }
+    }
+
+    function apply(settings) {
+        applyColor(settings.color);
+        applySpeed(settings.speed);
+    }
+
+    function updateButtons() {
+        document.querySelectorAll('[data-color]').forEach(button => {
+            const active = button.dataset.color === draft.color;
+            button.classList.toggle('selected', active);
+            button.classList.toggle('tri', active && draft.color === 'tri');
+            button.setAttribute('aria-pressed', String(active));
+        });
+        document.querySelectorAll('[data-speed]').forEach(button => {
+            const active = button.dataset.speed === draft.speed;
+            button.classList.toggle('selected', active);
+            button.setAttribute('aria-pressed', String(active));
+        });
+    }
+
+    try {
+        const stored = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        if (stored && ['blue','tri'].includes(stored.color) &&
+            ['normal','fast','pause'].includes(stored.speed)) {
+            saved = { color: stored.color, speed: stored.speed };
+        }
+    } catch (error) {
+        console.warn('Pengaturan visual tidak dapat dibaca:', error);
+    }
+
+    draft = { ...saved };
+    apply(saved);
+    updateButtons();
+    requestAnimationFrame(animate);
+
+    document.querySelectorAll('[data-color]').forEach(button => {
+        button.addEventListener('click', () => {
+            draft.color = button.dataset.color;
+            updateButtons();
+            status.textContent = 'Pilihan belum diterapkan. Tekan Simpan Pengaturan.';
+            status.classList.remove('saved');
+        });
+    });
+
+    document.querySelectorAll('[data-speed]').forEach(button => {
+        button.addEventListener('click', () => {
+            draft.speed = button.dataset.speed;
+            updateButtons();
+            status.textContent = 'Pilihan belum diterapkan. Tekan Simpan Pengaturan.';
+            status.classList.remove('saved');
+        });
+    });
+
+    function closePanel() {
+        panel.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    trigger.addEventListener('click', () => {
+        if (panel.classList.contains('open')) {
+            closePanel();
+        } else {
+            draft = { ...saved };
+            updateButtons();
+            panel.classList.add('open');
+            trigger.setAttribute('aria-expanded', 'true');
+        }
+    });
+
+    document.getElementById('settingsClose').addEventListener('click', closePanel);
+    document.getElementById('settingsCancel').addEventListener('click', () => {
+        draft = { ...saved };
+        updateButtons();
+        closePanel();
+    });
+
+    document.getElementById('settingsSave').addEventListener('click', () => {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(draft));
+            saved = { ...draft };
+            apply(saved);
+            status.textContent = '✓ Pengaturan berhasil disimpan dan dikunci.';
+            status.classList.add('saved');
+            updateButtons();
+            closePanel();
+        } catch (error) {
+            status.textContent = 'Gagal menyimpan. Periksa pengaturan browser.';
+            status.classList.remove('saved');
+        }
+    });
+
+    document.addEventListener('click', event => {
+        if (!panel.contains(event.target) && !trigger.contains(event.target)) closePanel();
+    });
+})();
 </script>
 
 </body>
