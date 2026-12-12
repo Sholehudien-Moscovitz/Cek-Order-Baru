@@ -8,10 +8,10 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js"></script>
     <style>
         :root {
-            --primary: #ff6600;
-            --primary-soft: #ff8533;
-            --header-bg: #ffc000;
-            --secondary: #fe5722;
+            --primary: #38bdf8;
+            --primary-soft: #60a5fa;
+            --header-bg: #38bdf8;
+            --secondary: #2563eb;
             --bg: #0f172a;
             --card-bg: #1e293b;
             --text: #f8fafc;
@@ -85,7 +85,7 @@
         .view-switcher button[aria-pressed="true"] {
             background: linear-gradient(135deg, var(--secondary), var(--primary));
             border-color: transparent;
-            color: #000;
+            color: #ffffff;
         }
 
         .card {
@@ -99,7 +99,7 @@
         .card h3 {
             margin-top: 0;
             font-size: 1.1rem;
-            color: var(--secondary);
+            color: var(--primary);
         }
 
         label {
@@ -127,7 +127,7 @@
 
         button {
             background: linear-gradient(135deg, var(--secondary), var(--primary));
-            color: #000;
+            color: #ffffff;
             font-weight: bold;
             border: none;
             padding: 12px 30px;
@@ -206,7 +206,7 @@
             margin-top: 5px;
         }
 
-        .stat-total { color: var(--secondary); }
+        .stat-total { color: var(--primary); }
         .stat-sudah { color: var(--success); }
         .stat-belum { color: var(--warning); }
 
@@ -258,7 +258,7 @@
             border: 1px solid #f59e0b;
         }
 
-	.footer-copyright {
+        .footer-copyright {
             text-align: center;
             margin-top: 30px;
             padding-top: 15px;
@@ -891,7 +891,7 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
         // Iterasi mulai dari baris 3 (Indeks 2)
         for (let i = 2; i < dataBaru.length; i++) {
             const row = dataBaru[i];
-	    if (!row) continue;
+            if (!row) continue;
 
             if (String(row[1] || '').trim() !== 'Perlu dikirim') continue;
 
