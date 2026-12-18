@@ -915,6 +915,25 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
 
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, 'ORDER BATAL TIKTOK');
+        if (templateMessage) {
+            const templateSheet = XLSX.utils.aoa_to_sheet([
+                ['TEMPLATE PESAN ORDER BATAL'],
+                [templateMessage]
+            ]);
+            templateSheet['!cols'] = [{ wch: 100 }];
+            templateSheet['!rows'] = [
+                { hpt: 24 },
+                { hpt: Math.max(100, templateMessage.split('\n').length * 18) }
+            ];
+            templateSheet['A1'].s = {
+                font: { bold: true },
+                alignment: { vertical: 'center' }
+            };
+            templateSheet['A2'].s = {
+                alignment: { vertical: 'top', wrapText: true }
+            };
+            XLSX.utils.book_append_sheet(workbook, templateSheet, 'TEMPLATE PESAN');
+        }
         XLSX.writeFile(workbook, 'Hasil_Cek_Order_Batal_TikTok.xlsx');
     }
 
