@@ -1069,15 +1069,52 @@ input[type="file"], input[type="text"], textarea, select {
         });
     }
 
+    function buildShopeeCancelTemplate(orders) {
+        const cancelledOrders = orders.filter(order => isShopeeCancelledStatus(order.shopeeStatus));
+        const deliveryOrders = orders.filter(order => isShopeeDeliveryStatus(order.shopeeStatus));
+
+        function buildOmsGroups(groupOrders) {
+            const groups = new Map();
+            groupOrders.forEach(order => {
+                const omsStatus = String(order.omsStatus || '-').trim();
+                if (!groups.has(omsStatus)) groups.set(omsStatus, []);
+                groups.get(omsStatus).push(order);
+            });
+
+            return [...groups.entries()].flatMap(([omsStatus, groupedOrders]) => [
+                `* OMS ${omsStatus.toUpperCase()} ${groupedOrders.length} Order`,
+                ...groupedOrders.flatMap(order => [
+                    `${order.noOrder}\t${order.omsNumber || '-'}`,
+                    ...(isShopeeCancelledStatus(order.shopeeStatus)
+                        ? ['Alasan Batal :', order.cancelReason || '-']
+                        : [])
+                ])
+            ]);
+        }
+
+        return [
+            'Pagi pak/bu, berikut info order shopee status dibatalkan :',
+            ...(cancelledOrders.length ? buildOmsGroups(cancelledOrders) : []),
+            ...(deliveryOrders.length ? [
+                '',
+                'Status Sedang Dikirim & Selesai ( Proses OMS sampai Delivered )',
+                ...buildOmsGroups(deliveryOrders)
+            ] : []),
+            '',
+            'Untuk status batal OMS nya di tarik kembali ya, terimakasih🙏🏻'
+        ].join('\n');
+    }
+
     function exportOrderBatalToExcel() {
         if (!cancelledOrdersData.length) {
             alert('Tidak ada hasil order batal untuk diekspor.');
             return;
         }
 
-        const rows = [
-            ['NO. ORDER', 'NO. OMS', 'DELIVERED DATE', 'DELIVERED TIME', 'STATUS OMS', 'STATUS SHOPEE', 'CANCEL REASON', 'NAMA GUDANG'],
-            ...cancelledOrdersData.map(order => [
+        const headers = ['NO. ORDER', 'NO. OMS', 'DELIVERED DATE', 'DELIVERED TIME', 'STATUS OMS', 'STATUS SHOPEE', 'CANCEL REASON', 'NAMA GUDANG'];
+        const rowsForOrders = orders => [
+            headers,
+            ...orders.map(order => [
                 order.noOrder,
                 order.omsNumber,
                 order.deliveredDate,
@@ -1088,37 +1125,102 @@ input[type="file"], input[type="text"], textarea, select {
                 order.warehouseName || '-'
             ])
         ];
-        const worksheet = XLSX.utils.aoa_to_sheet(rows);
-        const headerRange = XLSX.utils.decode_range(worksheet['!ref']);
-        for (let column = headerRange.s.c; column <= headerRange.e.c; column++) {
-            const cellAddress = XLSX.utils.encode_cell({ r: 0, c: column });
-            if (worksheet[cellAddress]) {
-                worksheet[cellAddress].s = {
-                    fill: { fgColor: { rgb: 'FF6600' } },
-                    font: { bold: true, color: { rgb: '000000' } },
-                    alignment: { horizontal: 'center', vertical: 'center' }
+        const workbook = XLSX.utils.book_new();
+
+        function createCancelledOrdersSheet(orders, includeTemplate) {
+            const rows = rowsForOrders(orders);
+            let templateTitleRow = null;
+            let templateMessageRow = null;
+            if (includeTemplate) {
+                const templateOrders = orders.filter(order =>
+                    isShopeeCancelledStatus(order.shopeeStatus) || isShopeeDeliveryStatus(order.shopeeStatus)
+                );
+                if (templateOrders.length) {
+                    rows.push(['']);
+                    templateTitleRow = rows.length;
+                    rows.push(['TEMPLATE PESAN ORDER BATAL & PENGIRIMAN']);
+                    templateMessageRow = rows.length;
+                    rows.push([buildShopeeCancelTemplate(templateOrders)]);
+                }
+            }
+
+            const worksheet = XLSX.utils.aoa_to_sheet(rows);
+            if (templateTitleRow !== null && templateMessageRow !== null) {
+                worksheet['!merges'] = [
+                    { s: { r: templateTitleRow, c: 0 }, e: { r: templateTitleRow, c: 7 } },
+                    { s: { r: templateMessageRow, c: 0 }, e: { r: templateMessageRow, c: 7 } }
+                ];
+                worksheet['!rows'] = worksheet['!rows'] || [];
+                worksheet['!rows'][templateTitleRow] = { hpt: 24 };
+                const message = worksheet[XLSX.utils.encode_cell({ r: templateMessageRow, c: 0 })].v;
+                worksheet['!rows'][templateMessageRow] = {
+                    hpt: Math.min(409, Math.max(100, message.split('\n').length * 18))
+                };
+                worksheet[XLSX.utils.encode_cell({ r: templateTitleRow, c: 0 })].s = {
+                    font: { bold: true },
+                    alignment: { vertical: 'center' }
+                };
+                worksheet[XLSX.utils.encode_cell({ r: templateMessageRow, c: 0 })].s = {
+                    alignment: { vertical: 'top', wrapText: true }
                 };
             }
-        }
-        worksheet['!cols'] = [
-            { wch: 24 },
-            { wch: 14 },
-            { wch: 18 },
-            { wch: 18 },
-            { wch: 40 },
-            { wch: 20 },
-            { wch: 40 },
-            { wch: 28 }
-        ];
-        for (let index = 1; index < rows.length; index++) {
-            for (const column of [0, 1]) {
-                const cellAddress = XLSX.utils.encode_cell({ r: index, c: column });
-                if (worksheet[cellAddress]) worksheet[cellAddress].z = '@';
+
+            const headerRange = XLSX.utils.decode_range(worksheet['!ref']);
+            for (let column = headerRange.s.c; column <= headerRange.e.c; column++) {
+                const cellAddress = XLSX.utils.encode_cell({ r: 0, c: column });
+                if (worksheet[cellAddress]) {
+                    worksheet[cellAddress].s = {
+                        fill: { fgColor: { rgb: 'FF6600' } },
+                        font: { bold: true, color: { rgb: '000000' } },
+                        alignment: { horizontal: 'center', vertical: 'center' }
+                    };
+                }
             }
+            worksheet['!cols'] = [
+                { wch: 24 },
+                { wch: 14 },
+                { wch: 18 },
+                { wch: 18 },
+                { wch: 40 },
+                { wch: 20 },
+                { wch: 40 },
+                { wch: 28 }
+            ];
+            for (let index = 1; index < rows.length; index++) {
+                for (const column of [0, 1]) {
+                    const cellAddress = XLSX.utils.encode_cell({ r: index, c: column });
+                    if (worksheet[cellAddress]) worksheet[cellAddress].z = '@';
+                }
+            }
+            return worksheet;
         }
 
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, 'ORDER BATAL SHOPEE');
+        XLSX.utils.book_append_sheet(
+            workbook,
+            createCancelledOrdersSheet(cancelledOrdersData, false),
+            'SEMUA ORDER BATAL & KIRIM'
+        );
+
+        const warehouseOrders = new Map();
+        cancelledOrdersData.forEach(order => {
+            const warehouseName = String(order.warehouseName || '').trim() || '(TANPA GUDANG)';
+            if (!warehouseOrders.has(warehouseName)) warehouseOrders.set(warehouseName, []);
+            warehouseOrders.get(warehouseName).push(order);
+        });
+
+        const usedSheetNames = new Set(['semua order batal & kirim']);
+        warehouseOrders.forEach((orders, warehouseName) => {
+            const baseName = sanitizeSheetName(warehouseName);
+            let sheetName = baseName;
+            let suffixNumber = 2;
+            while (usedSheetNames.has(sheetName.toLowerCase())) {
+                const suffix = ` (${suffixNumber++})`;
+                sheetName = `${baseName.slice(0, 31 - suffix.length)}${suffix}`;
+            }
+            usedSheetNames.add(sheetName.toLowerCase());
+            XLSX.utils.book_append_sheet(workbook, createCancelledOrdersSheet(orders, true), sheetName);
+        });
+
         XLSX.writeFile(workbook, 'Hasil_Cek_Order_Batal_Shopee.xlsx');
     }
 
