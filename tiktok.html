@@ -549,6 +549,14 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
                     <tbody id="cancelTableBody"></tbody>
                 </table>
             </div>
+            <div id="cancelTemplatePanel" class="hidden" style="margin-top:20px;">
+                <h3>Template Pesan Order Batal</h3>
+                <p style="color:#94a3b8;">Template ini dibuat dari nomor order, status OMS, dan alasan batal pada hasil pengecekan.</p>
+                <textarea id="cancelMessageTemplate" aria-label="Template pesan order batal" readonly rows="10" style="width:100%; box-sizing:border-box; padding:12px; background:#0f172a; border:1px solid var(--border); border-radius:8px; color:#f8fafc; font:inherit; resize:vertical;"></textarea>
+                <div style="text-align:right; margin-top:10px;">
+                    <button type="button" onclick="copyCancelledOrderTemplate()">Salin Template</button>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -755,10 +763,12 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
     function renderCancelledOrders() {
         const tbody = document.getElementById('cancelTableBody');
         tbody.replaceChildren();
+        const templatePanel = document.getElementById('cancelTemplatePanel');
         document.getElementById('cancelResultSummary').textContent =
             `Ditemukan ${cancelledOrdersData.length.toLocaleString()} order batal atau berstatus pengiriman TikTok yang tercatat di data OMS.`;
 
         if (!cancelledOrdersData.length) {
+            templatePanel.classList.add('hidden');
             const row = tbody.insertRow();
             const cell = row.insertCell();
             cell.colSpan = 6;
@@ -787,6 +797,41 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
                 }
             });
         });
+
+        const templateOrders = cancelledOrdersData.filter(order => !isTikTokDeliveryStatus(order.tiktokStatus));
+        if (templateOrders.length) {
+            document.getElementById('cancelMessageTemplate').value = buildCancelledOrderTemplate(templateOrders);
+            templatePanel.classList.remove('hidden');
+        } else {
+            templatePanel.classList.add('hidden');
+        }
+    }
+
+    function buildCancelledOrderTemplate(orders) {
+        const orderDetails = orders.map(order => [
+            `* OMS ${String(order.omsStatus || '-').toUpperCase()}`,
+            order.noOrder,
+            'Alasan Batal :',
+            order.cancelReason || '-'
+        ].join('\n'));
+
+        return [
+            'Pagi pak/bu, berikut info order tiktok status dibatalkan :',
+            ...orderDetails,
+            '',
+            'Untuk OMS nya di tarik kembali ya, terimakasih🙏🏻'
+        ].join('\n');
+    }
+
+    async function copyCancelledOrderTemplate() {
+        const template = document.getElementById('cancelMessageTemplate').value;
+        try {
+            await navigator.clipboard.writeText(template);
+            alert('Template order batal berhasil disalin.');
+        } catch (error) {
+            console.error('Gagal menyalin template order batal:', error);
+            alert('Template tidak dapat disalin. Silakan salin teks pada kotak template secara manual.');
+        }
     }
 
     function exportOrderBatalToExcel() {
@@ -807,7 +852,37 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
                 order.warehouseName || '-'
             ])
         ];
+        const templateOrders = cancelledOrdersData.filter(order => !isTikTokDeliveryStatus(order.tiktokStatus));
+        let templateTitleRow = null;
+        let templateMessageRow = null;
+        let templateMessage = '';
+        if (templateOrders.length) {
+            templateMessage = buildCancelledOrderTemplate(templateOrders);
+            rows.push(['']);
+            templateTitleRow = rows.length;
+            rows.push(['TEMPLATE PESAN ORDER BATAL']);
+            templateMessageRow = rows.length;
+            rows.push([templateMessage]);
+        }
+
         const worksheet = XLSX.utils.aoa_to_sheet(rows);
+        if (templateTitleRow !== null && templateMessageRow !== null) {
+            worksheet['!merges'] = [
+                { s: { r: templateTitleRow, c: 0 }, e: { r: templateTitleRow, c: 6 } },
+                { s: { r: templateMessageRow, c: 0 }, e: { r: templateMessageRow, c: 6 } }
+            ];
+            worksheet['!rows'] = worksheet['!rows'] || [];
+            worksheet['!rows'][templateTitleRow] = { hpt: 24 };
+            worksheet['!rows'][templateMessageRow] = { hpt: Math.max(100, templateMessage.split('\n').length * 18) };
+            worksheet[XLSX.utils.encode_cell({ r: templateTitleRow, c: 0 })].s = {
+                font: { bold: true },
+                alignment: { vertical: 'center' }
+            };
+            worksheet[XLSX.utils.encode_cell({ r: templateMessageRow, c: 0 })].s = {
+                alignment: { vertical: 'top', wrapText: true }
+            };
+        }
+
         const headerRange = XLSX.utils.decode_range(worksheet['!ref']);
         for (let column = headerRange.s.c; column <= headerRange.e.c; column++) {
             const cellAddress = XLSX.utils.encode_cell({ r: 0, c: column });
