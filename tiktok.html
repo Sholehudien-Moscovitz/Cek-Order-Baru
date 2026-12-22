@@ -644,13 +644,18 @@
                 <stop offset="100%" stop-color="#818cf8"/>
             </linearGradient>
             <linearGradient id="gradYogyaTri" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#059669"/>
+                <stop offset="0%" stop-color="#22c55e"/>
                 <stop offset="50%" stop-color="#facc15"/>
-                <stop offset="100%" stop-color="#f97316"/>
+                <stop offset="100%" stop-color="#ff6600"/>
             </linearGradient>
-            <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="5" result="blur1"/>
-                <feGaussianBlur stdDeviation="11" result="blur2"/>
+            <radialGradient id="dotHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+                <stop offset="35%" stop-color="#e0f2fe" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="neonGlow" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+                <feGaussianBlur stdDeviation="4.5" result="blur1"/>
+                <feGaussianBlur stdDeviation="12" result="blur2"/>
                 <feMerge>
                     <feMergeNode in="blur2"/>
                     <feMergeNode in="blur1"/>
@@ -659,35 +664,37 @@
             </filter>
         </defs>
 
-        <!-- 4 Potongan Ribbon Logo Y Yogya (Hijau, Kuning, Oranye) -->
-        <g class="y-logo-ribbons">
+        <!-- Lapisan Ribbon Logo Y Yogya (Hijau, Kuning, Oranye) -->
+        <g class="y-logo-ribbons" fill-rule="evenodd">
             <!-- Atas: Ribbon Hijau -->
-            <path d="M 140 120 C 175 94 226 105 270 132 L 296 148 L 245 178 C 204 201 162 182 140 120 Z" fill="#059669"/>
-            <path d="M 460 120 C 425 94 374 105 330 132 L 236 188 C 266 212 310 222 346 200 L 460 120 Z" fill="#059669"/>
+            <path d="M 146 112 C 186 76 244 92 296 134 C 266 154 234 176 204 194 C 176 174 156 146 146 112 Z" fill="#16a34a"/>
+            <path d="M 454 112 C 414 76 356 92 304 134 L 222 192 C 262 222 316 226 356 196 L 454 112 Z" fill="#16a34a"/>
 
-            <!-- Kiri & Bawah-Kiri: Ribbon Kuning -->
-            <path d="M 134 134 C 122 184 142 224 190 252 L 292 312 L 292 362 L 246 334 C 194 302 122 254 134 134 Z" fill="#facc15"/>
-            <path d="M 244 348 L 292 376 L 292 528 C 264 522 244 498 244 466 Z" fill="#facc15"/>
+            <!-- Kiri & Batang Bawah Kiri: Ribbon Kuning -->
+            <path d="M 134 132 C 124 188 152 236 208 268 L 288 316 L 288 364 L 236 332 C 174 294 124 238 134 132 Z" fill="#facc15"/>
+            <path d="M 236 348 L 288 380 L 288 532 C 254 524 236 496 236 462 Z" fill="#facc15"/>
 
-            <!-- Kanan & Bawah-Kanan: Ribbon Oranye -->
-            <path d="M 466 134 C 478 184 458 224 410 252 L 368 276 L 368 220 C 392 192 432 162 466 134 Z" fill="#f97316"/>
-            <path d="M 356 212 L 356 466 C 356 498 336 522 308 528 L 308 266 C 308 244 330 226 356 212 Z" fill="#f97316"/>
+            <!-- Kanan & Batang Bawah Kanan: Ribbon Oranye -->
+            <path d="M 466 132 C 476 188 448 236 392 268 L 364 285 L 364 226 C 396 196 434 164 466 132 Z" fill="#f97316"/>
+            <path d="M 352 234 L 352 462 C 352 496 334 524 300 532 L 300 292 C 300 266 322 248 352 234 Z" fill="#f97316"/>
         </g>
 
-        <!-- Kontur Garis Luar Logo yang Presisi (Termasuk Ujung Bawah Setengah Lingkaran) -->
+        <!-- Kontur Garis Luar Presisi (1 path yang sama untuk ghost, glow, beam, dan titik) -->
         <path id="yogya-y-ghost"
-              d="M 140 120 C 175 94 226 105 270 132 L 300 150 L 330 132 C 374 105 425 94 460 120 C 478 176 460 222 410 252 L 356 284 L 356 466 C 356 502 332 528 300 528 C 268 528 244 502 244 466 L 244 334 L 190 252 C 140 222 122 176 140 120 Z"
+              d="M 146 112 C 186 76 244 92 300 134 C 356 92 414 76 454 112 C 476 182 452 234 392 268 L 352 292 L 352 462 C 352 504 330 532 300 532 C 270 532 248 504 248 462 L 248 338 L 208 268 C 148 234 124 182 146 112 Z"
               stroke="rgba(96,165,250,.18)" stroke-width="2" stroke-linejoin="round"/>
 
         <path id="yogya-y-glow"
-              d="M 140 120 C 175 94 226 105 270 132 L 300 150 L 330 132 C 374 105 425 94 460 120 C 478 176 460 222 410 252 L 356 284 L 356 466 C 356 502 332 528 300 528 C 268 528 244 502 244 466 L 244 334 L 190 252 C 140 222 122 176 140 120 Z"
+              d="M 146 112 C 186 76 244 92 300 134 C 356 92 414 76 454 112 C 476 182 452 234 392 268 L 352 292 L 352 462 C 352 504 330 532 300 532 C 270 532 248 504 248 462 L 248 338 L 208 268 C 148 234 124 182 146 112 Z"
               stroke="url(#gradElectricBlue)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" filter="url(#neonGlow)"/>
 
         <path id="yogya-y-beam"
-              d="M 140 120 C 175 94 226 105 270 132 L 300 150 L 330 132 C 374 105 425 94 460 120 C 478 176 460 222 410 252 L 356 284 L 356 466 C 356 502 332 528 300 528 C 268 528 244 502 244 466 L 244 334 L 190 252 C 140 222 122 176 140 120 Z"
+              d="M 146 112 C 186 76 244 92 300 134 C 356 92 414 76 454 112 C 476 182 452 234 392 268 L 352 292 L 352 462 C 352 504 330 532 300 532 C 270 532 248 504 248 462 L 248 338 L 208 268 C 148 234 124 182 146 112 Z"
               stroke="url(#gradElectricBlue)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonGlow)"/>
 
-        <circle id="yogya-y-dot" cx="140" cy="120" r="5" fill="#e0f2fe" filter="url(#neonGlow)"/>
+        <!-- Halo lembut agar tidak muncul kotak batas filter saat di-zoom -->
+        <circle id="yogya-y-halo" cx="146" cy="112" r="22" fill="url(#dotHalo)"/>
+        <circle id="yogya-y-dot" cx="146" cy="112" r="5" fill="#e0f2fe"/>
     </svg>
 </div>
 
