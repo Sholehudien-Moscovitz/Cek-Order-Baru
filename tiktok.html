@@ -104,36 +104,34 @@
         }
 
         .y-beam-backdrop {
-            position: fixed;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            pointer-events: none;
-            z-index: -1;
-            overflow: hidden;
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        z-index: -1;
+        overflow: hidden;
         }
 
-        .y-beam-svg {
-            width: min(92vw, 720px);
-            height: min(92vh, 720px);
-            overflow: visible;
-            filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.28));
+        .y-logo-asli {
+        width: min(72vw, 500px);
+        height: auto;
+        opacity: 0.34;
+        mix-blend-mode: screen;
+        filter: drop-shadow(0 0 26px rgba(56, 189, 248, 0.28));
+        transition: opacity 0.3s ease, filter 0.3s ease, transform 0.6s ease;
         }
 
-        body.mode-yogya-tri .y-beam-svg {
-            filter: drop-shadow(0 0 20px rgba(250, 204, 21, 0.24));
+        body.mode-yogya-tri .y-logo-asli {
+        opacity: 0.46;
+        filter: drop-shadow(0 0 30px rgba(250, 204, 21, 0.28));
         }
 
-        .y-logo-ribbons {
-            opacity: 0.24;
-            transition: opacity 0.25s ease;
+        body.anim-paused .y-logo-asli {
+        transition: none;
         }
-
-        body.mode-yogya-tri .y-logo-ribbons {
-            opacity: 0.34;
-        }
-
+        
         .container {
             max-width: 1250px;
             margin: 0 auto;
@@ -636,66 +634,7 @@
 </div>
 
 <div class="y-beam-backdrop" aria-hidden="true">
-    <svg class="y-beam-svg" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <linearGradient id="gradElectricBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#38bdf8"/>
-                <stop offset="50%" stop-color="#60a5fa"/>
-                <stop offset="100%" stop-color="#818cf8"/>
-            </linearGradient>
-            <linearGradient id="gradYogyaTri" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#22c55e"/>
-                <stop offset="50%" stop-color="#facc15"/>
-                <stop offset="100%" stop-color="#ff6600"/>
-            </linearGradient>
-            <radialGradient id="dotHalo" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
-                <stop offset="35%" stop-color="#e0f2fe" stop-opacity="0.9"/>
-                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-            </radialGradient>
-            <filter id="neonGlow" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
-                <feGaussianBlur stdDeviation="4.5" result="blur1"/>
-                <feGaussianBlur stdDeviation="12" result="blur2"/>
-                <feMerge>
-                    <feMergeNode in="blur2"/>
-                    <feMergeNode in="blur1"/>
-                    <feMergeNode in="SourceGraphic"/>
-                </feMerge>
-            </filter>
-        </defs>
-
-        <!-- Lapisan Ribbon Logo Y Yogya (Hijau, Kuning, Oranye) -->
-        <g class="y-logo-ribbons" fill-rule="evenodd">
-            <!-- Atas: Ribbon Hijau -->
-            <path d="M 146 112 C 186 76 244 92 296 134 C 266 154 234 176 204 194 C 176 174 156 146 146 112 Z" fill="#16a34a"/>
-            <path d="M 454 112 C 414 76 356 92 304 134 L 222 192 C 262 222 316 226 356 196 L 454 112 Z" fill="#16a34a"/>
-
-            <!-- Kiri & Batang Bawah Kiri: Ribbon Kuning -->
-            <path d="M 134 132 C 124 188 152 236 208 268 L 288 316 L 288 364 L 236 332 C 174 294 124 238 134 132 Z" fill="#facc15"/>
-            <path d="M 236 348 L 288 380 L 288 532 C 254 524 236 496 236 462 Z" fill="#facc15"/>
-
-            <!-- Kanan & Batang Bawah Kanan: Ribbon Oranye -->
-            <path d="M 466 132 C 476 188 448 236 392 268 L 364 285 L 364 226 C 396 196 434 164 466 132 Z" fill="#f97316"/>
-            <path d="M 352 234 L 352 462 C 352 496 334 524 300 532 L 300 292 C 300 266 322 248 352 234 Z" fill="#f97316"/>
-        </g>
-
-        <!-- Kontur Garis Luar Presisi (1 path yang sama untuk ghost, glow, beam, dan titik) -->
-        <path id="yogya-y-ghost"
-              d="M 146 112 C 186 76 244 92 300 134 C 356 92 414 76 454 112 C 476 182 452 234 392 268 L 352 292 L 352 462 C 352 504 330 532 300 532 C 270 532 248 504 248 462 L 248 338 L 208 268 C 148 234 124 182 146 112 Z"
-              stroke="rgba(96,165,250,.18)" stroke-width="2" stroke-linejoin="round"/>
-
-        <path id="yogya-y-glow"
-              d="M 146 112 C 186 76 244 92 300 134 C 356 92 414 76 454 112 C 476 182 452 234 392 268 L 352 292 L 352 462 C 352 504 330 532 300 532 C 270 532 248 504 248 462 L 248 338 L 208 268 C 148 234 124 182 146 112 Z"
-              stroke="url(#gradElectricBlue)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" filter="url(#neonGlow)"/>
-
-        <path id="yogya-y-beam"
-              d="M 146 112 C 186 76 244 92 300 134 C 356 92 414 76 454 112 C 476 182 452 234 392 268 L 352 292 L 352 462 C 352 504 330 532 300 532 C 270 532 248 504 248 462 L 248 338 L 208 268 C 148 234 124 182 146 112 Z"
-              stroke="url(#gradElectricBlue)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonGlow)"/>
-
-        <!-- Halo lembut agar tidak muncul kotak batas filter saat di-zoom -->
-        <circle id="yogya-y-halo" cx="146" cy="112" r="22" fill="url(#dotHalo)"/>
-        <circle id="yogya-y-dot" cx="146" cy="112" r="5" fill="#e0f2fe"/>
-    </svg>
+    <img src="./yogya-logo.png" alt="" class="y-logo-asli">
 </div>
 
 <div class="container">
@@ -1523,60 +1462,65 @@
 
 <script>
 (() => {
-    const beamPath = document.getElementById('yogya-y-beam'),
-          glowPath = document.getElementById('yogya-y-glow'),
-          ghostPath = document.getElementById('yogya-y-ghost'),
-          headDot = document.getElementById('yogya-y-dot');
-    const panel = document.getElementById('settingsPanel'),
-          trigger = document.getElementById('settingsTrigger'),
-          status = document.getElementById('settingsStatus');
-    const storageKey = 'yogyaDashboardVisualSettings',
-          defaults = { color: 'blue', speed: 'normal' };
-
-    let saved = { ...defaults },
-        draft = { ...defaults },
-        progress = 0,
-        lastTime = null,
-        speedMultiplier = 1;
-
-    const totalLength = beamPath.getTotalLength(),
-          trailLength = totalLength * 0.42,
-          gapLength = totalLength - trailLength;
-
-    [beamPath, glowPath].forEach(el => {
-        el.style.strokeDasharray = `${trailLength} ${gapLength}`;
-        el.style.strokeDashoffset = '0';
-    });
+    const beamPath = document.getElementById('yogya-y-beam');
+    const glowPath = document.getElementById('yogya-y-glow');
+    const ghostPath = document.getElementById('yogya-y-ghost');
+    const headDot = document.getElementById('yogya-y-dot');
     const haloDot = document.getElementById('yogya-y-halo');
+    const panel = document.getElementById('settingsPanel');
+    const trigger = document.getElementById('settingsTrigger');
+    const status = document.getElementById('settingsStatus');
+    const storageKey = 'yogyaDashboardVisualSettings';
+    const defaults = { color: 'blue', speed: 'normal' };
+
+    let saved = { ...defaults };
+    let draft = { ...defaults };
+    let progress = 0;
+    let lastTime = null;
+    let speedMultiplier = 1;
+
+    const hasSvgBeam = Boolean(beamPath && glowPath && ghostPath && headDot);
+    const totalLength = hasSvgBeam ? beamPath.getTotalLength() : 0;
+    const trailLength = totalLength * 0.42;
+    const gapLength = totalLength - trailLength;
+
+    if (hasSvgBeam) {
+        [beamPath, glowPath].forEach(el => {
+            el.style.strokeDasharray = `${trailLength} ${gapLength}`;
+            el.style.strokeDashoffset = '0';
+        });
+    }
 
     function animate(timestamp) {
-    if (lastTime === null) lastTime = timestamp;
-    const delta = Math.min((timestamp - lastTime) / 1000, 0.1);
-    lastTime = timestamp;
+        if (!hasSvgBeam) return;
+        if (lastTime === null) lastTime = timestamp;
+        const delta = Math.min((timestamp - lastTime) / 1000, 0.1);
+        lastTime = timestamp;
 
-    if (speedMultiplier > 0) {
-        progress = (progress + delta / (6.5 / speedMultiplier)) % 1;
-        const distance = progress * totalLength,
-              offset = -(distance - trailLength);
-        beamPath.style.strokeDashoffset = offset;
-        glowPath.style.strokeDashoffset = offset;
-        const point = beamPath.getPointAtLength(distance);
-        const cx = point.x.toFixed(2);
-        const cy = point.y.toFixed(2);
-        headDot.setAttribute('cx', cx);
-        headDot.setAttribute('cy', cy);
-        if (haloDot) {
-            haloDot.setAttribute('cx', cx);
-            haloDot.setAttribute('cy', cy);
+        if (speedMultiplier > 0) {
+            progress = (progress + delta / (6.5 / speedMultiplier)) % 1;
+            const distance = progress * totalLength;
+            const offset = -(distance - trailLength);
+            beamPath.style.strokeDashoffset = offset;
+            glowPath.style.strokeDashoffset = offset;
+            const point = beamPath.getPointAtLength(distance);
+            const cx = point.x.toFixed(2);
+            const cy = point.y.toFixed(2);
+            headDot.setAttribute('cx', cx);
+            headDot.setAttribute('cy', cy);
+            if (haloDot) {
+                haloDot.setAttribute('cx', cx);
+                haloDot.setAttribute('cy', cy);
+            }
         }
+        requestAnimationFrame(animate);
     }
-    requestAnimationFrame(animate);
-}
 
     function applyColor(mode) {
-        const tri = mode === 'tri',
-              gradient = tri ? 'url(#gradYogyaTri)' : 'url(#gradElectricBlue)';
+        const tri = mode === 'tri';
         document.body.classList.toggle('mode-yogya-tri', tri);
+        if (!hasSvgBeam) return;
+        const gradient = tri ? 'url(#gradYogyaTri)' : 'url(#gradElectricBlue)';
         beamPath.setAttribute('stroke', gradient);
         glowPath.setAttribute('stroke', gradient);
         ghostPath.setAttribute('stroke', tri ? 'rgba(250,204,21,.22)' : 'rgba(96,165,250,.18)');
@@ -1604,16 +1548,16 @@
     }
 
     function updateButtons() {
-        document.querySelectorAll('[data-color]').forEach(b => {
-            const active = b.dataset.color === draft.color;
-            b.classList.toggle('selected', active);
-            b.classList.toggle('tri', active && draft.color === 'tri');
-            b.setAttribute('aria-pressed', String(active));
+        document.querySelectorAll('[data-color]').forEach(button => {
+            const active = button.dataset.color === draft.color;
+            button.classList.toggle('selected', active);
+            button.classList.toggle('tri', active && draft.color === 'tri');
+            button.setAttribute('aria-pressed', String(active));
         });
-        document.querySelectorAll('[data-speed]').forEach(b => {
-            const active = b.dataset.speed === draft.speed;
-            b.classList.toggle('selected', active);
-            b.setAttribute('aria-pressed', String(active));
+        document.querySelectorAll('[data-speed]').forEach(button => {
+            const active = button.dataset.speed === draft.speed;
+            button.classList.toggle('selected', active);
+            button.setAttribute('aria-pressed', String(active));
         });
     }
 
@@ -1629,21 +1573,25 @@
     draft = { ...saved };
     apply(saved);
     updateButtons();
-    requestAnimationFrame(animate);
+    if (hasSvgBeam) requestAnimationFrame(animate);
 
-    document.querySelectorAll('[data-color]').forEach(b => b.addEventListener('click', () => {
-        draft.color = b.dataset.color;
-        updateButtons();
-        status.textContent = 'Pilihan belum diterapkan. Tekan Simpan Pengaturan.';
-        status.classList.remove('saved');
-    }));
+    document.querySelectorAll('[data-color]').forEach(button => {
+        button.addEventListener('click', () => {
+            draft.color = button.dataset.color;
+            updateButtons();
+            status.textContent = 'Pilihan belum diterapkan. Tekan Simpan Pengaturan.';
+            status.classList.remove('saved');
+        });
+    });
 
-    document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => {
-        draft.speed = b.dataset.speed;
-        updateButtons();
-        status.textContent = 'Pilihan belum diterapkan. Tekan Simpan Pengaturan.';
-        status.classList.remove('saved');
-    }));
+    document.querySelectorAll('[data-speed]').forEach(button => {
+        button.addEventListener('click', () => {
+            draft.speed = button.dataset.speed;
+            updateButtons();
+            status.textContent = 'Pilihan belum diterapkan. Tekan Simpan Pengaturan.';
+            status.classList.remove('saved');
+        });
+    });
 
     function closePanel() {
         panel.classList.remove('open');
