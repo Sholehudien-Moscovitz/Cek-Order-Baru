@@ -18,40 +18,137 @@
             --border: #334155;
             --success: #10b981;
             --warning: #f59e0b;
+            --bg-speed: 14s;
+        }
+
+        html {
+            min-height: 100%;
+            background: #090d16;
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg);
             color: var(--text);
+            min-height: 100vh;
+            box-sizing: border-box;
             margin: 0;
             padding: 20px;
+            background: linear-gradient(-45deg, #090d16, #0f172a, #1e1b4b, #0d2035, #0b1324);
+            background-size: 350% 350%;
+            background-attachment: fixed;
+            animation: midnightGradientFlow var(--bg-speed) ease-in-out infinite;
+            position: relative;
+            overflow-x: hidden;
             isolation: isolate;
         }
 
-        body::before {
-            content: "";
+        @keyframes midnightGradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body.anim-paused {
+            animation-play-state: paused;
+        }
+
+        .ambient-layer {
             position: fixed;
             inset: 0;
-            z-index: -1;
-            background:
-                linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.7)),
-                url("./Pola Batik Ornamen Emas Mewah.png") center center / 100% auto no-repeat;
-            filter: blur(1.5px);
-            opacity: 0.8;
             pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.42;
+        }
+
+        .orb-1 {
+            width: 440px;
+            height: 440px;
+            top: 5%;
+            left: 10%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.5), transparent 70%);
+            animation: floatOrb1 16s ease-in-out infinite alternate;
+        }
+
+        .orb-2 {
+            width: 460px;
+            height: 460px;
+            bottom: 5%;
+            right: 10%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.48), transparent 70%);
+            animation: floatOrb2 18s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatOrb1 {
+            from { transform: translate(0, 0) scale(1); }
+            to { transform: translate(80px, 50px) scale(1.15); }
+        }
+
+        @keyframes floatOrb2 {
+            from { transform: translate(0, 0) scale(1.08); }
+            to { transform: translate(-90px, -60px) scale(0.95); }
+        }
+
+        body.mode-yogya-tri .orb-1 {
+            background: radial-gradient(circle, rgba(250, 204, 21, 0.28), transparent 70%);
+        }
+
+        body.mode-yogya-tri .orb-2 {
+            background: radial-gradient(circle, rgba(22, 163, 74, 0.28), transparent 70%);
+        }
+
+        .y-beam-backdrop {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .y-beam-svg {
+            width: min(92vw, 720px);
+            height: min(92vh, 720px);
+            overflow: visible;
+            filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.28));
+        }
+
+        body.mode-yogya-tri .y-beam-svg {
+            filter: drop-shadow(0 0 20px rgba(250, 204, 21, 0.24));
+        }
+
+        .y-logo-ribbons {
+            opacity: 0.24;
+            transition: opacity 0.25s ease;
+        }
+
+        body.mode-yogya-tri .y-logo-ribbons {
+            opacity: 0.34;
         }
 
         .container {
-            max-width: 1100px;
+            max-width: 1250px;
             margin: 0 auto;
+            position: relative;
+            z-index: 1;
         }
 
         h1 {
             text-align: center;
             color: #fff;
-            margin-bottom: 25px;
+            margin: 10px 0 28px;
+            font-size: clamp(1.8rem, 4vw, 2.65rem);
             font-weight: 700;
+            letter-spacing: 0.04em;
+            text-shadow: 0 0 26px rgba(96, 165, 250, 0.25);
         }
 
         .upload-grid {
@@ -72,34 +169,53 @@
         .view-switcher {
             display: flex;
             justify-content: center;
-            gap: 10px;
-            margin: 0 0 24px;
+            gap: 12px;
+            margin: 0 0 26px;
         }
 
         .view-switcher button {
-            background: #1e293b;
-            border: 1px solid var(--border);
+            min-width: 180px;
+            padding: 12px 22px;
+            border-radius: 9px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(96, 165, 250, 0.26);
             color: #cbd5e1;
         }
 
         .view-switcher button[aria-pressed="true"] {
-            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            background: linear-gradient(135deg, #2563eb, #38bdf8);
             border-color: transparent;
             color: #ffffff;
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+        }
+
+        .card, .stat-card {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(96, 165, 250, 0.26);
+            border-radius: 16px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35), 0 0 25px rgba(56, 189, 248, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+
+        body.mode-yogya-tri .card,
+        body.mode-yogya-tri .stat-card {
+            border-color: rgba(250, 204, 21, 0.26);
         }
 
         .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 24px;
         }
 
         .card h3 {
             margin-top: 0;
             font-size: 1.1rem;
             color: var(--primary);
+            letter-spacing: 0.02em;
+        }
+
+        .upload-section {
+            padding: 8px 4px;
         }
 
         label {
@@ -109,15 +225,21 @@
             color: #cbd5e1;
         }
 
-        input[type="file"], input[type="text"] {
+        input[type="file"], input[type="text"], textarea, select {
             width: 100%;
             padding: 10px;
             margin-bottom: 15px;
-            background-color: #0f172a;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            color: #fff;
+            background-color: rgba(8, 15, 30, 0.88);
+            border: 1px solid rgba(96, 165, 250, 0.25);
+            border-radius: 9px;
+            color: #f8fafc;
             box-sizing: border-box;
+        }
+
+        input[type="file"]:focus, input[type="text"]:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
         }
 
         .btn-container {
@@ -132,13 +254,14 @@
             border: none;
             padding: 12px 30px;
             font-size: 1rem;
-            border-radius: 8px;
+            border-radius: 9px;
             cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26);
             transition: all 0.2s ease;
         }
 
         button:hover {
-            opacity: 0.9;
+            filter: brightness(1.08);
             transform: translateY(-1px);
         }
 
@@ -178,6 +301,12 @@
             min-width: 0;
         }
 
+        .toolbar-filters select,
+        .toolbar-actions select {
+            width: auto;
+            margin-bottom: 0;
+        }
+
         .toolbar-actions {
             grid-area: actions;
             justify-self: end;
@@ -188,20 +317,25 @@
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
+            gap: 18px;
             margin-bottom: 20px;
         }
 
         .stat-card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 15px;
+            padding: 20px 16px;
+            border-radius: 15px;
             text-align: center;
         }
 
+        .stat-card > div:first-child {
+            color: #a9bdd5;
+            font-size: 0.88rem;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+        }
+
         .stat-card .number {
-            font-size: 1.8rem;
+            font-size: clamp(1.8rem, 3vw, 2.35rem);
             font-weight: bold;
             margin-top: 5px;
         }
@@ -213,14 +347,17 @@
         .table-container {
             max-height: 500px;
             overflow-y: auto;
-            border: 1px solid var(--border);
-            border-radius: 8px;
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            border-radius: 14px;
+            background: rgba(7, 14, 26, 0.75);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            background-color: var(--card-bg);
+            background: rgba(15, 23, 42, 0.88);
+            font-size: 0.88rem;
             text-align: left;
         }
 
@@ -231,16 +368,25 @@
         }
 
         th {
-            background-color: #0f172a;
+            background: var(--header-bg);
             position: sticky;
             top: 0;
-            color: #94a3b8;
-            font-weight: 600;
+            color: #000;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
 
+        td { color: #e2e8f0; }
+        tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.035); }
+        tbody tr { transition: background 0.18s ease; }
+        tbody tr:hover { background: rgba(49, 133, 204, 0.12); }
+
         .badge {
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: 5px 10px;
+            border-radius: 999px;
             font-size: 0.85rem;
             font-weight: bold;
             display: inline-block;
@@ -262,9 +408,11 @@
             text-align: center;
             margin-top: 30px;
             padding-top: 15px;
-            border-top: 1px solid var(--border);
+            border-top: 1px solid rgba(148, 163, 184, 0.2);
             font-size: 0.85rem;
             color: #94a3b8;
+            position: relative;
+            z-index: 1;
         }
 
         .footer-copyright a {
@@ -279,7 +427,180 @@
 
         .hidden { display: none; }
 
+        #resultPanel, #cancelResultPanel {
+            animation: tiktokPanelIn 0.35s ease both;
+        }
+
+        @keyframes tiktokPanelIn {
+            from { opacity: 0; transform: translateY(9px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Panel Pengaturan Tampilan */
+        .settings-trigger {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(14px);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 1100;
+            padding: 0;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            transition: all 0.25s ease;
+        }
+
+        .settings-trigger:hover {
+            transform: rotate(45deg) scale(1.08);
+            background: #1e3a8a;
+            border-color: #60a5fa;
+        }
+
+        .settings-panel {
+            position: fixed;
+            right: 22px;
+            bottom: 84px;
+            width: min(340px, calc(100vw - 32px));
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.97);
+            color: #f8fafc;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 18px;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+            z-index: 1100;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(12px) scale(0.97);
+            transform-origin: bottom right;
+            transition: all 0.25s ease;
+        }
+
+        .settings-panel.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .settings-header h3 {
+            color: white;
+            font-size: 16px;
+            margin: 0;
+            border: 0;
+            padding: 0;
+        }
+
+        .settings-close {
+            background: transparent;
+            border: 0;
+            color: #94a3b8;
+            font-size: 21px;
+            padding: 0 5px;
+            box-shadow: none;
+        }
+
+        .setting-section { margin-bottom: 19px; }
+
+        .setting-label {
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 9px;
+        }
+
+        .setting-options { display: flex; gap: 7px; }
+
+        .settings-panel .setting-option {
+            flex: 1;
+            padding: 10px 5px;
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.04);
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: none;
+        }
+
+        .settings-panel .setting-option:hover { background: rgba(255, 255, 255, 0.1); }
+
+        .settings-panel .setting-option.selected {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #60a5fa;
+            color: #93c5fd;
+        }
+
+        .settings-panel .setting-option.selected.tri {
+            background: rgba(250, 204, 21, 0.15);
+            border-color: #eab308;
+            color: #fde047;
+        }
+
+        .setting-description {
+            color: #94a3b8;
+            font-size: 10px;
+            margin: 7px 0 0;
+        }
+
+        .settings-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .settings-panel .settings-save {
+            flex: 1;
+            padding: 11px;
+            border: 0;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #2563eb, #38bdf8);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 12px;
+            box-shadow: none;
+        }
+
+        .settings-panel .settings-cancel {
+            padding: 11px 13px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 9px;
+            background: transparent;
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 12px;
+            box-shadow: none;
+        }
+
+        .settings-status {
+            text-align: center;
+            font-size: 10px;
+            color: #94a3b8;
+            margin: 12px 0 0;
+        }
+
+        .settings-status.saved { color: #4ade80; }
+
         @media (max-width: 900px) {
+            .upload-grid { grid-template-columns: 1fr; }
             .results-toolbar {
                 grid-template-columns: minmax(0, 1fr);
                 grid-template-areas:
@@ -287,125 +608,88 @@
                     "filters"
                     "actions";
             }
-
-            .toolbar-actions {
-                justify-self: start;
-            }
+            .toolbar-actions { justify-self: start; }
         }
 
         @media (max-width: 700px) {
-            body { padding: 14px; }
-            .upload-grid { grid-template-columns: 1fr; }
-            .view-switcher button { padding: 10px 16px; }
-            .toolbar-filters,
-            .toolbar-actions { flex-wrap: wrap; }
+            body { padding: 18px 12px 20px; }
+            .card { padding: 17px; }
+            .view-switcher { flex-wrap: wrap; }
+            .view-switcher button { min-width: 0; flex: 1 1 145px; padding: 10px 16px; }
+            .toolbar-filters, .toolbar-actions { flex-wrap: wrap; }
             .toolbar-search-row input { flex: 1 1 180px; }
+            .settings-trigger { right: 15px; bottom: 15px; }
+            .settings-panel { right: 15px; bottom: 75px; }
         }
 
-/* ===== VISUAL DASHBOARD YOGYA: SAMA DENGAN SHOPEE.HTML ===== */
-:root { --bg-speed: 14s; }
-html {
-    min-height: 100%;
-    background: #090d16;
-}
-body {
-    min-height: 100vh;
-    box-sizing: border-box;
-    margin: 0;
-    background: linear-gradient(-45deg,#090d16,#0f172a,#1e1b4b,#0d2035,#0b1324);
-    background-size: 350% 350%;
-    background-attachment: fixed;
-    animation: midnightGradientFlow var(--bg-speed) ease-in-out infinite;
-    position: relative;
-    overflow-x: hidden;
-}
-body::before { display:none !important; }
-@keyframes midnightGradientFlow {
-    0% {background-position:0% 50%;} 50% {background-position:100% 50%;} 100% {background-position:0% 50%;}
-}
-body.anim-paused { animation-play-state:paused; }
-.ambient-layer {position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;}
-.orb {position:absolute;border-radius:50%;filter:blur(100px);opacity:.42;}
-.orb-1 {width:440px;height:440px;top:5%;left:10%;background:radial-gradient(circle,rgba(59,130,246,.5),transparent 70%);animation:floatOrb1 16s ease-in-out infinite alternate;}
-.orb-2 {width:460px;height:460px;bottom:5%;right:10%;background:radial-gradient(circle,rgba(99,102,241,.48),transparent 70%);animation:floatOrb2 18s ease-in-out infinite alternate;}
-@keyframes floatOrb1 {from{transform:translate(0,0) scale(1)}to{transform:translate(80px,50px) scale(1.15)}}
-@keyframes floatOrb2 {from{transform:translate(0,0) scale(1.08)}to{transform:translate(-90px,-60px) scale(.95)}}
-body.mode-yogya-tri .orb-1 {background:radial-gradient(circle,rgba(250,204,21,.28),transparent 70%)}
-body.mode-yogya-tri .orb-2 {background:radial-gradient(circle,rgba(22,163,74,.28),transparent 70%)}
-.y-beam-backdrop {position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:-1;overflow:hidden;}
-.y-beam-svg {width:min(94vw,760px);height:min(94vh,760px);overflow:visible;filter:drop-shadow(0 0 18px rgba(56,189,248,.28));}
-body.mode-yogya-tri .y-beam-svg {filter:drop-shadow(0 0 20px rgba(250,204,21,.24));}
-.container {max-width:1250px;position:relative;z-index:1;}
-h1 {margin:10px 0 28px;font-size:clamp(1.8rem,4vw,2.65rem);letter-spacing:.04em;text-shadow:0 0 26px rgba(96,165,250,.25);}
-.card,.stat-card {background:rgba(15,23,42,.78)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(96,165,250,.26)!important;border-radius:16px!important;box-shadow:0 20px 45px rgba(0,0,0,.35),0 0 25px rgba(56,189,248,.08),inset 0 1px 0 rgba(255,255,255,.07)!important;}
-body.mode-yogya-tri .card,body.mode-yogya-tri .stat-card {border-color:rgba(250,204,21,.26)!important;}
-.card {padding:24px;}
-.card h3 {color:var(--primary);letter-spacing:.02em;}
-.upload-section {padding:8px 4px;}
-input[type="file"],input[type="text"],textarea,select {background-color:rgba(8,15,30,.88)!important;color:#f8fafc!important;border-color:rgba(96,165,250,.25)!important;border-radius:9px;}
-input[type="file"]:focus,input[type="text"]:focus,textarea:focus,select:focus {outline:none;border-color:#60a5fa!important;box-shadow:0 0 0 3px rgba(56,189,248,.12);}
-button {border-radius:9px;box-shadow:0 4px 10px rgba(37,99,235,.22);}
-button:hover {filter:brightness(1.08);}
-.view-switcher {gap:12px;margin-bottom:26px;}
-.view-switcher button {min-width:180px;padding:12px 22px;border-radius:9px;background:rgba(15,23,42,.9);border-color:rgba(96,165,250,.26);color:#cbd5e1;}
-.view-switcher button[aria-pressed="true"] {background:linear-gradient(135deg,#2563eb,#4f46e5);color:white;box-shadow:0 0 24px rgba(56,189,248,.16);}
-.summary-grid {gap:18px;}
-.stat-card {padding:20px 16px;border-radius:15px;}
-.stat-card>div:first-child {color:#a9bdd5;font-size:.88rem;letter-spacing:.07em;text-transform:uppercase;}
-.stat-card .number {font-size:clamp(1.8rem,3vw,2.35rem);}
-.table-container {border:1px solid rgba(96,165,250,.28)!important;border-radius:14px;background:rgba(7,14,26,.75);box-shadow:0 12px 30px rgba(0,0,0,.25);}
-table {background:rgba(15,23,42,.88)!important;font-size:.88rem;}
-th {background:var(--header-bg);color:#000;font-weight:700;letter-spacing:.5px;font-size:.82rem;text-transform:uppercase;box-shadow:0 2px 4px rgba(0,0,0,.2);}
-td {color:#e2e8f0;}
-tr:nth-child(even) {background-color:rgba(255,255,255,.035)!important;}
-tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,133,204,.12);}
-.badge {border-radius:999px;padding:5px 10px;}
-.footer-copyright {position:relative;z-index:1;border-top-color:rgba(148,163,184,.2)!important;}
-#resultPanel,#cancelResultPanel {animation:tiktokPanelIn .35s ease both;}
-@keyframes tiktokPanelIn {from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-/* Pengaturan visual mengadopsi panel Shopee */
-.settings-trigger {position:fixed;right:22px;bottom:22px;width:50px;height:50px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(15,23,42,.92);backdrop-filter:blur(14px);color:white;font-size:20px;cursor:pointer;z-index:1100;padding:0;display:grid;place-items:center;box-shadow:0 8px 25px rgba(0,0,0,.4);transition:all .25s ease;}
-.settings-trigger:hover {transform:rotate(45deg) scale(1.08);background:#1e3a8a;border-color:#60a5fa;}
-.settings-panel {position:fixed;right:22px;bottom:84px;width:min(340px,calc(100vw - 32px));padding:20px;background:rgba(15,23,42,.97);color:#f8fafc;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(96,165,250,.3);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.55);z-index:1100;opacity:0;visibility:hidden;transform:translateY(12px) scale(.97);transform-origin:bottom right;transition:all .25s ease;}
-.settings-panel.open {opacity:1;visibility:visible;transform:translateY(0) scale(1);}
-.settings-header {display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
-.settings-header h3 {color:white;font-size:16px;margin:0;border:0;padding:0;}
-.settings-close {background:transparent;border:0;color:#94a3b8;font-size:21px;padding:0 5px;box-shadow:none;}
-.setting-section {margin-bottom:19px;}
-.setting-label {color:#cbd5e1;font-size:12px;font-weight:700;display:block;margin-bottom:9px;}
-.setting-options {display:flex;gap:7px;}
-.settings-panel .setting-option {flex:1;padding:10px 5px;border:1px solid rgba(255,255,255,.13);border-radius:9px;background:rgba(255,255,255,.04);color:#cbd5e1;font-size:11px;font-weight:600;cursor:pointer;box-shadow:none;}
-.settings-panel .setting-option:hover {background:rgba(255,255,255,.1);}
-.settings-panel .setting-option.selected {background:rgba(59,130,246,.2);border-color:#60a5fa;color:#93c5fd;}
-.settings-panel .setting-option.selected.tri {background:rgba(250,204,21,.15);border-color:#eab308;color:#fde047;}
-.setting-description {color:#94a3b8;font-size:10px;margin:7px 0 0;}
-.settings-actions {display:flex;gap:8px;margin-top:18px;}
-.settings-panel .settings-save {flex:1;padding:11px;border:0;border-radius:9px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:white;font-weight:700;cursor:pointer;font-size:12px;box-shadow:none;}
-.settings-panel .settings-cancel {padding:11px 13px;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:transparent;color:#cbd5e1;cursor:pointer;font-size:12px;box-shadow:none;}
-.settings-status {text-align:center;font-size:10px;color:#94a3b8;margin:12px 0 0;}
-.settings-status.saved {color:#4ade80;}
-@media(max-width:900px){.upload-grid{grid-template-columns:1fr;}}
-@media(max-width:700px){body{padding:18px 12px 20px}.card{padding:17px}.view-switcher{flex-wrap:wrap}.view-switcher button{min-width:0;flex:1 1 145px}.toolbar-filters,.toolbar-actions{flex-wrap:wrap}.toolbar-search-row input{flex:1 1 180px}.settings-trigger{right:15px;bottom:15px}.settings-panel{right:15px;bottom:75px;}}
-@media(prefers-reduced-motion:reduce){body,.orb,.settings-panel{animation:none;transition:none;}}
-
+        @media (prefers-reduced-motion: reduce) {
+            body, .orb, .settings-panel { animation: none; transition: none; }
+        }
     </style>
 </head>
 <body>
 
-<!-- Background animasi visual dashboard yang sama dengan Shopee -->
-<div class="ambient-layer" aria-hidden="true"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+<!-- Background Ambient & Logo Y Ribbon Tiga Warna + Garis Animasi Neon Presisi -->
+<div class="ambient-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+</div>
+
 <div class="y-beam-backdrop" aria-hidden="true">
-<svg class="y-beam-svg" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
-<defs>
- <linearGradient id="gradElectricBlue" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#818cf8"/></linearGradient>
- <linearGradient id="gradYogyaTri" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#facc15"/><stop offset="50%" stop-color="#22c55e"/><stop offset="100%" stop-color="#ef4444"/></linearGradient>
- <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5.5" result="blur1"/><feGaussianBlur stdDeviation="12" result="blur2"/><feMerge><feMergeNode in="blur2"/><feMergeNode in="blur1"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<path id="yogya-y-ghost" d="M300 232 L402 102 C414 87 434 85 450 95 L486 118 C502 128 506 149 494 164 L346 346 L346 502 C346 521 331 536 312 536 L288 536 C269 536 254 521 254 502 L254 346 L106 164 C94 149 98 128 114 118 L150 95 C166 85 186 87 198 102 Z" stroke="rgba(96,165,250,.16)" stroke-width="2.5" stroke-linejoin="round"/>
-<path id="yogya-y-glow" d="M300 232 L402 102 C414 87 434 85 450 95 L486 118 C502 128 506 149 494 164 L346 346 L346 502 C346 521 331 536 312 536 L288 536 C269 536 254 521 254 502 L254 346 L106 164 C94 149 98 128 114 118 L150 95 C166 85 186 87 198 102 Z" stroke="url(#gradElectricBlue)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".45" filter="url(#neonGlow)"/>
-<path id="yogya-y-beam" d="M300 232 L402 102 C414 87 434 85 450 95 L486 118 C502 128 506 149 494 164 L346 346 L346 502 C346 521 331 536 312 536 L288 536 C269 536 254 521 254 502 L254 346 L106 164 C94 149 98 128 114 118 L150 95 C166 85 186 87 198 102 Z" stroke="url(#gradElectricBlue)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonGlow)"/>
-<circle id="yogya-y-dot" cx="300" cy="232" r="5.5" fill="#e0f2fe" filter="url(#neonGlow)"/>
-</svg></div>
+    <svg class="y-beam-svg" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="gradElectricBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="50%" stop-color="#60a5fa"/>
+                <stop offset="100%" stop-color="#818cf8"/>
+            </linearGradient>
+            <linearGradient id="gradYogyaTri" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#059669"/>
+                <stop offset="50%" stop-color="#facc15"/>
+                <stop offset="100%" stop-color="#f97316"/>
+            </linearGradient>
+            <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="5" result="blur1"/>
+                <feGaussianBlur stdDeviation="11" result="blur2"/>
+                <feMerge>
+                    <feMergeNode in="blur2"/>
+                    <feMergeNode in="blur1"/>
+                    <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+            </filter>
+        </defs>
+
+        <!-- 4 Potongan Ribbon Logo Y Yogya (Hijau, Kuning, Oranye) -->
+        <g class="y-logo-ribbons">
+            <!-- Atas: Ribbon Hijau -->
+            <path d="M 140 120 C 175 94 226 105 270 132 L 296 148 L 245 178 C 204 201 162 182 140 120 Z" fill="#059669"/>
+            <path d="M 460 120 C 425 94 374 105 330 132 L 236 188 C 266 212 310 222 346 200 L 460 120 Z" fill="#059669"/>
+
+            <!-- Kiri & Bawah-Kiri: Ribbon Kuning -->
+            <path d="M 134 134 C 122 184 142 224 190 252 L 292 312 L 292 362 L 246 334 C 194 302 122 254 134 134 Z" fill="#facc15"/>
+            <path d="M 244 348 L 292 376 L 292 528 C 264 522 244 498 244 466 Z" fill="#facc15"/>
+
+            <!-- Kanan & Bawah-Kanan: Ribbon Oranye -->
+            <path d="M 466 134 C 478 184 458 224 410 252 L 368 276 L 368 220 C 392 192 432 162 466 134 Z" fill="#f97316"/>
+            <path d="M 356 212 L 356 466 C 356 498 336 522 308 528 L 308 266 C 308 244 330 226 356 212 Z" fill="#f97316"/>
+        </g>
+
+        <!-- Kontur Garis Luar Logo yang Presisi (Termasuk Ujung Bawah Setengah Lingkaran) -->
+        <path id="yogya-y-ghost"
+              d="M 140 120 C 175 94 226 105 270 132 L 300 150 L 330 132 C 374 105 425 94 460 120 C 478 176 460 222 410 252 L 356 284 L 356 466 C 356 502 332 528 300 528 C 268 528 244 502 244 466 L 244 334 L 190 252 C 140 222 122 176 140 120 Z"
+              stroke="rgba(96,165,250,.18)" stroke-width="2" stroke-linejoin="round"/>
+
+        <path id="yogya-y-glow"
+              d="M 140 120 C 175 94 226 105 270 132 L 300 150 L 330 132 C 374 105 425 94 460 120 C 478 176 460 222 410 252 L 356 284 L 356 466 C 356 502 332 528 300 528 C 268 528 244 502 244 466 L 244 334 L 190 252 C 140 222 122 176 140 120 Z"
+              stroke="url(#gradElectricBlue)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" filter="url(#neonGlow)"/>
+
+        <path id="yogya-y-beam"
+              d="M 140 120 C 175 94 226 105 270 132 L 300 150 L 330 132 C 374 105 425 94 460 120 C 478 176 460 222 410 252 L 356 284 L 356 466 C 356 502 332 528 300 528 C 268 528 244 502 244 466 L 244 334 L 190 252 C 140 222 122 176 140 120 Z"
+              stroke="url(#gradElectricBlue)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonGlow)"/>
+
+        <circle id="yogya-y-dot" cx="140" cy="120" r="5" fill="#e0f2fe" filter="url(#neonGlow)"/>
+    </svg>
+</div>
 
 <div class="container">
     <h1>Cek Order TikTok</h1>
@@ -416,98 +700,96 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
     </nav>
 
     <section id="newOrderView" aria-labelledby="newOrderTab">
-    <div class="card upload-manager">
-        <div class="upload-grid">
-            <!-- Input Data Lama -->
-            <div class="upload-section">
-                <h3>1. Data Lama (Acuan)</h3>
-                <label>Upload File Excel Data Lama:</label>
-                <input type="file" id="fileLama" accept=".xlsx, .xls, .csv">
-                <label>Atau Paste Nomor Order (1 nomor per baris):</label>
-                <textarea id="textLama" rows="4" style="width:100%; background:#0f172a; border:1px solid var(--border); color:#fff; border-radius:6px; padding:8px; box-sizing:border-box;" placeholder="Contoh:&#10;578123456789&#10;578123456790"></textarea>
+        <div class="card upload-manager">
+            <div class="upload-grid">
+                <!-- Input Data Lama -->
+                <div class="upload-section">
+                    <h3>1. Data Lama (Acuan)</h3>
+                    <label>Upload File Excel Data Lama:</label>
+                    <input type="file" id="fileLama" accept=".xlsx, .xls, .csv">
+                    <label>Atau Paste Nomor Order (1 nomor per baris):</label>
+                    <textarea id="textLama" rows="4" placeholder="Contoh:&#10;578123456789&#10;578123456790"></textarea>
+                </div>
+
+                <!-- Input Data TikTok Baru -->
+                <div class="upload-section">
+                    <h3>2. Data TikTok Baru</h3>
+                    <label>Upload File Excel TikTok Baru:</label>
+                    <input type="file" id="fileBaru" accept=".xlsx, .xls, .csv">
+                    <p style="font-size:0.8rem; color:#94a3b8; margin-top:5px;">
+                        "Kita semua sedang HBD, Hari-Hari Butuh Duit"
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <button onclick="prosesPengecekan()">PROSES CEK ORDER</button>
+        </div>
+
+        <!-- Panel Hasil -->
+        <div id="resultPanel" class="hidden">
+            <div class="summary-grid">
+                <div class="stat-card">
+                    <div>Total Order (Unik)</div>
+                    <div class="number stat-total" id="statTotal">0</div>
+                </div>
+                <div class="stat-card">
+                    <div>SUDAH INFO</div>
+                    <div class="number stat-sudah" id="statSudah">0</div>
+                </div>
+                <div class="stat-card">
+                    <div>BELUM INFO</div>
+                    <div class="number stat-belum" id="statBelum">0</div>
+                </div>
             </div>
 
-            <!-- Input Data TikTok Baru -->
-            <div class="upload-section">
-                <h3>2. Data TikTok Baru</h3>
-                <label>Upload File Excel TikTok Baru:</label>
-                <input type="file" id="fileBaru" accept=".xlsx, .xls, .csv">
-                <p style="font-size:0.8rem; color:#94a3b8; margin-top:5px;">
-                    "Kita semua sedang HBD, Hari-Hari Butuh Duit"
-                </p>
+            <div class="results-toolbar">
+                <div class="toolbar-search-row">
+                    <input type="text" id="searchInput" onkeyup="applyFilters()" placeholder="Cari No Order / Cabang / Status...">
+                    <button onclick="resetFilters()" style="padding: 8px 16px; font-size: 0.9rem; background: #475569; color: #fff;">Reset</button>
+                </div>
+                <div class="toolbar-filters">
+                    <select id="statusFilter" onchange="applyFilters()">
+                        <option value="all">Semua Status</option>
+                        <option value="SUDAH INFO">SUDAH INFO</option>
+                        <option value="BELUM INFO">BELUM INFO</option>
+                    </select>
+                    <select id="sortSelect" onchange="applyFilters()">
+                        <option value="branch-asc">Urutkan Cabang</option>
+                        <option value="time-oldest">Waktu Pesanan Lama</option>
+                    </select>
+                </div>
+                <div class="toolbar-actions">
+                    <select id="whatsappSheetSelect" aria-label="Pilih sheet untuk pesan WhatsApp">
+                        <option value="">Pilih cabang</option>
+                    </select>
+                    <button onclick="openWhatsAppTemplate()" style="padding: 8px 16px; font-size: 0.9rem; background: linear-gradient(135deg, #16a34a, #15803d);">Buka WhatsApp</button>
+                    <button onclick="exportToExcel()" style="padding: 8px 16px; font-size: 0.9rem;">Export Hasil ke Excel</button>
+                </div>
+            </div>
+            <p style="margin: -2px 0 12px; color:#94a3b8; font-size:0.85rem;">Pesan dibuat dari data cabang yang dipilih. Di WhatsApp, pilih grup tujuan lalu tekan kirim.</p>
+
+            <div class="table-container">
+                <table id="resultTable">
+                    <thead>
+                        <tr>
+                            <th>NO ORDER</th>
+                            <th>NAMA GUDANG / CABANG</th>
+                            <th>WAKTU PESANAN DIBUAT</th>
+                            <th>STATUS INFO</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
             </div>
         </div>
-    </div>
-
-    <div class="btn-container">
-        <button onclick="prosesPengecekan()">PROSES CEK ORDER</button>
-    </div>
-
-    <!-- Panel Hasil -->
-    <div id="resultPanel" class="hidden">
-    <div class="summary-grid">
-        <div class="stat-card">
-            <div>Total Order (Unik)</div>
-            <div class="number stat-total" id="statTotal">0</div>
-        </div>
-        <div class="stat-card">
-            <div>SUDAH INFO</div>
-            <div class="number stat-sudah" id="statSudah">0</div>
-        </div>
-        <div class="stat-card">
-            <div>BELUM INFO</div>
-            <div class="number stat-belum" id="statBelum">0</div>
-        </div>
-    </div>
-
-    <div class="results-toolbar">
-        <div class="toolbar-search-row">
-            <input type="text" id="searchInput" onkeyup="applyFilters()" placeholder="Cari No Order / Cabang / Status..." style="width: 300px; margin-bottom: 0;">
-            <button onclick="resetFilters()" style="padding: 8px 16px; font-size: 0.9rem; background: #475569; color: #fff;">Reset</button>
-        </div>
-        <div class="toolbar-filters">
-            <select id="statusFilter" onchange="applyFilters()" style="padding: 8px; background-color: #0f172a; border: 1px solid var(--border); border-radius: 6px; color: #fff;">
-                <option value="all">Semua Status</option>
-                <option value="SUDAH INFO">SUDAH INFO</option>
-                <option value="BELUM INFO">BELUM INFO</option>
-            </select>
-            <select id="sortSelect" onchange="applyFilters()" style="padding: 8px; background-color: #0f172a; border: 1px solid var(--border); border-radius: 6px; color: #fff;">
-                <option value="branch-asc">Urutkan Cabang</option>
-                <option value="time-oldest">Waktu Pesanan Lama</option>
-            </select>
-        </div>
-        <div class="toolbar-actions">
-            <select id="whatsappSheetSelect" aria-label="Pilih sheet untuk pesan WhatsApp" style="padding: 8px; background-color: #0f172a; border: 1px solid var(--border); border-radius: 6px; color: #fff;">
-                <option value="">Pilih cabang</option>
-            </select>
-            <button onclick="openWhatsAppTemplate()" style="padding: 8px 16px; font-size: 0.9rem; background: linear-gradient(135deg, #16a34a, #15803d);">Buka WhatsApp</button>
-            <button onclick="exportToExcel()" style="padding: 8px 16px; font-size: 0.9rem;">Export Hasil ke Excel</button>
-        </div>
-    </div>
-    <p style="margin: -2px 0 12px; color:#94a3b8; font-size:0.85rem;">Pesan dibuat dari data cabang yang dipilih. Di WhatsApp, pilih grup tujuan lalu tekan kirim.</p>
-
-    <div class="table-container">
-        <table id="resultTable">
-            <thead>
-                <tr>
-                    <th>NO ORDER</th>
-                    <th>NAMA GUDANG / CABANG</th>
-                    <th>WAKTU PESANAN DIBUAT</th>
-                    <th>STATUS INFO</th>
-                </tr>
-            </thead>
-            <tbody id="tableBody"></tbody>
-        </table>
-    </div>
-    </div>
     </section>
 
     <section id="cancelOrderView" class="card hidden" aria-labelledby="cancelCheckTitle">
         <h2 id="cancelCheckTitle">Cek Order Batal TikTok</h2>
         <p style="color:#94a3b8;">Silahkan Upload File untuk mencocokkan order yang di Batalkan ^.^</p>
-        <p style="color:#94a3b8; font-size:0.85rem;">
-            "Tingtong!"
-        </p>
+        <p style="color:#94a3b8; font-size:0.85rem;">"Tingtong!"</p>
         <div class="upload-grid">
             <div>
                 <label for="cancelTikTokFile">File tiktok:</label>
@@ -549,20 +831,12 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
                     <tbody id="cancelTableBody"></tbody>
                 </table>
             </div>
-            <div id="cancelTemplatePanel" class="hidden" style="margin-top:20px;">
-                <h3>Template Pesan Order Batal</h3>
-                <p style="color:#94a3b8;">Template ini dibuat dari nomor order, status OMS, dan alasan batal pada hasil pengecekan.</p>
-                <textarea id="cancelMessageTemplate" aria-label="Template pesan order batal" readonly rows="10" style="width:100%; box-sizing:border-box; padding:12px; background:#0f172a; border:1px solid var(--border); border-radius:8px; color:#f8fafc; font:inherit; resize:vertical;"></textarea>
-                <div style="text-align:right; margin-top:10px;">
-                    <button type="button" onclick="copyCancelledOrderTemplate()">Salin Template</button>
-                </div>
-            </div>
         </div>
     </section>
 
     <!-- Footer Copyright -->
     <div class="footer-copyright">
-         Copyright &copy; 2026 . <a href="https://www.instagram.com/moscovitzy/" target="_blank" rel="noopener noreferrer">Sholehudien Moscovitz</a>.
+        Copyright &copy; 2026 . <a href="https://www.instagram.com/moscovitzy/" target="_blank" rel="noopener noreferrer">Sholehudien Moscovitz</a>.
     </div>
 </div>
 
@@ -578,11 +852,10 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
         document.getElementById('cancelOrderTab').setAttribute('aria-pressed', String(!showNewOrders));
     }
 
-    // Fungsi pembersihan string nomor order
     function bersihkanOrder(val) {
         if (val === null || val === undefined) return "";
         let str = String(val).trim();
-        str = str.replace(/\s+/g, ''); // Hapus semua spasi
+        str = str.replace(/\s+/g, '');
         if (str.startsWith("'")) {
             str = str.substring(1);
         }
@@ -763,12 +1036,10 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
     function renderCancelledOrders() {
         const tbody = document.getElementById('cancelTableBody');
         tbody.replaceChildren();
-        const templatePanel = document.getElementById('cancelTemplatePanel');
         document.getElementById('cancelResultSummary').textContent =
             `Ditemukan ${cancelledOrdersData.length.toLocaleString()} order batal atau berstatus pengiriman TikTok yang tercatat di data OMS.`;
 
         if (!cancelledOrdersData.length) {
-            templatePanel.classList.add('hidden');
             const row = tbody.insertRow();
             const cell = row.insertCell();
             cell.colSpan = 6;
@@ -797,41 +1068,6 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
                 }
             });
         });
-
-        const templateOrders = cancelledOrdersData.filter(order => !isTikTokDeliveryStatus(order.tiktokStatus));
-        if (templateOrders.length) {
-            document.getElementById('cancelMessageTemplate').value = buildCancelledOrderTemplate(templateOrders);
-            templatePanel.classList.remove('hidden');
-        } else {
-            templatePanel.classList.add('hidden');
-        }
-    }
-
-    function buildCancelledOrderTemplate(orders) {
-        const orderDetails = orders.map(order => [
-            `* OMS ${String(order.omsStatus || '-').toUpperCase()}`,
-            order.noOrder,
-            'Alasan Batal :',
-            order.cancelReason || '-'
-        ].join('\n'));
-
-        return [
-            'Pagi pak/bu, berikut info order tiktok status dibatalkan :',
-            ...orderDetails,
-            '',
-            'Untuk OMS nya di tarik kembali ya, terimakasih🙏🏻'
-        ].join('\n');
-    }
-
-    async function copyCancelledOrderTemplate() {
-        const template = document.getElementById('cancelMessageTemplate').value;
-        try {
-            await navigator.clipboard.writeText(template);
-            alert('Template order batal berhasil disalin.');
-        } catch (error) {
-            console.error('Gagal menyalin template order batal:', error);
-            alert('Template tidak dapat disalin. Silakan salin teks pada kotak template secara manual.');
-        }
     }
 
     function exportOrderBatalToExcel() {
@@ -840,8 +1076,31 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
             return;
         }
 
-        const headers = ['NO. ORDER', 'DELIVERED DATE', 'DELIVERED TIME', 'STATUS OMS', 'STATUS TIKTOK', 'CANCEL REASON', 'NAMA GUDANG'];
-        const columnWidths = [
+        const rows = [
+            ['NO. ORDER', 'DELIVERED DATE', 'DELIVERED TIME', 'STATUS OMS', 'STATUS TIKTOK', 'CANCEL REASON', 'NAMA GUDANG'],
+            ...cancelledOrdersData.map(order => [
+                order.noOrder,
+                order.deliveredDate,
+                order.deliveredTime,
+                order.omsStatus,
+                order.tiktokStatus,
+                order.cancelReason || '-',
+                order.warehouseName || '-'
+            ])
+        ];
+        const worksheet = XLSX.utils.aoa_to_sheet(rows);
+        const headerRange = XLSX.utils.decode_range(worksheet['!ref']);
+        for (let column = headerRange.s.c; column <= headerRange.e.c; column++) {
+            const cellAddress = XLSX.utils.encode_cell({ r: 0, c: column });
+            if (worksheet[cellAddress]) {
+                worksheet[cellAddress].s = {
+                    fill: { fgColor: { rgb: '38BDF8' } },
+                    font: { bold: true, color: { rgb: '000000' }, name: 'Calibri', sz: 11 },
+                    alignment: { horizontal: 'center', vertical: 'center' }
+                };
+            }
+        }
+        worksheet['!cols'] = [
             { wch: 24 },
             { wch: 18 },
             { wch: 18 },
@@ -850,104 +1109,18 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
             { wch: 40 },
             { wch: 28 }
         ];
-        const workbook = XLSX.utils.book_new();
+        for (let index = 1; index < rows.length; index++) {
+            const cellAddress = XLSX.utils.encode_cell({ r: index, c: 0 });
+            if (worksheet[cellAddress]) worksheet[cellAddress].z = '@';
 
-        function createCancelledOrdersSheet(orders, includeTemplate) {
-            const rows = [
-                headers,
-                ...orders.map(order => [
-                    order.noOrder,
-                    order.deliveredDate,
-                    order.deliveredTime,
-                    order.omsStatus,
-                    order.tiktokStatus,
-                    order.cancelReason || '-',
-                    order.warehouseName || '-'
-                ])
-            ];
-            const templateOrders = includeTemplate
-                ? orders.filter(order => !isTikTokDeliveryStatus(order.tiktokStatus))
-                : [];
-            let templateTitleRow = null;
-            let templateMessageRow = null;
-            let templateMessage = '';
-            if (templateOrders.length) {
-                templateMessage = buildCancelledOrderTemplate(templateOrders);
-                rows.push(['']);
-                templateTitleRow = rows.length;
-                rows.push(['TEMPLATE PESAN ORDER BATAL']);
-                templateMessageRow = rows.length;
-                rows.push([templateMessage]);
+            const statusAddress = XLSX.utils.encode_cell({ r: index, c: 4 });
+            if (worksheet[statusAddress] && isTikTokDeliveryStatus(rows[index][4])) {
+                worksheet[statusAddress].s = { font: { bold: true } };
             }
-
-            const worksheet = XLSX.utils.aoa_to_sheet(rows);
-            if (templateTitleRow !== null && templateMessageRow !== null) {
-                worksheet['!merges'] = [
-                    { s: { r: templateTitleRow, c: 0 }, e: { r: templateTitleRow, c: 6 } },
-                    { s: { r: templateMessageRow, c: 0 }, e: { r: templateMessageRow, c: 6 } }
-                ];
-                worksheet['!rows'] = worksheet['!rows'] || [];
-                worksheet['!rows'][templateTitleRow] = { hpt: 24 };
-                worksheet['!rows'][templateMessageRow] = { hpt: Math.min(409, Math.max(100, templateMessage.split('\n').length * 18)) };
-                worksheet[XLSX.utils.encode_cell({ r: templateTitleRow, c: 0 })].s = {
-                    font: { bold: true },
-                    alignment: { vertical: 'center' }
-                };
-                worksheet[XLSX.utils.encode_cell({ r: templateMessageRow, c: 0 })].s = {
-                    alignment: { vertical: 'top', wrapText: true }
-                };
-            }
-
-            const headerRange = XLSX.utils.decode_range(worksheet['!ref']);
-            for (let column = headerRange.s.c; column <= headerRange.e.c; column++) {
-                const cellAddress = XLSX.utils.encode_cell({ r: 0, c: column });
-                if (worksheet[cellAddress]) {
-                    worksheet[cellAddress].s = {
-                        fill: { fgColor: { rgb: '4FACFE' } },
-                        font: { bold: true, color: { rgb: '000000' }, name: 'Calibri', sz: 11 },
-                        alignment: { horizontal: 'center', vertical: 'center' }
-                    };
-                }
-            }
-            worksheet['!cols'] = columnWidths;
-            for (let index = 1; index < rows.length; index++) {
-                const cellAddress = XLSX.utils.encode_cell({ r: index, c: 0 });
-                if (worksheet[cellAddress]) worksheet[cellAddress].z = '@';
-
-                const statusAddress = XLSX.utils.encode_cell({ r: index, c: 4 });
-                if (worksheet[statusAddress] && isTikTokDeliveryStatus(rows[index][4])) {
-                    worksheet[statusAddress].s = { font: { bold: true } };
-                }
-            }
-            return worksheet;
         }
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            createCancelledOrdersSheet(cancelledOrdersData, false),
-            'SEMUA ORDER BATAL'
-        );
-
-        const warehouseOrders = new Map();
-        cancelledOrdersData.forEach(order => {
-            const warehouseName = String(order.warehouseName || '').trim() || '(TANPA GUDANG)';
-            if (!warehouseOrders.has(warehouseName)) warehouseOrders.set(warehouseName, []);
-            warehouseOrders.get(warehouseName).push(order);
-        });
-
-        const usedSheetNames = new Set(['SEMUA ORDER BATAL'.toLowerCase()]);
-        warehouseOrders.forEach((orders, warehouseName) => {
-            const baseName = sanitizeSheetName(warehouseName);
-            let sheetName = baseName;
-            let suffixNumber = 2;
-            while (usedSheetNames.has(sheetName.toLowerCase())) {
-                const suffix = ` (${suffixNumber++})`;
-                sheetName = `${baseName.slice(0, 31 - suffix.length)}${suffix}`;
-            }
-            usedSheetNames.add(sheetName.toLowerCase());
-            XLSX.utils.book_append_sheet(workbook, createCancelledOrdersSheet(orders, true), sheetName);
-        });
-
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'ORDER BATAL TIKTOK');
         XLSX.writeFile(workbook, 'Hasil_Cek_Order_Batal_TikTok.xlsx');
     }
 
@@ -963,7 +1136,6 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
 
         const dictLama = new Set();
 
-        // 1. Baca Data Lama dari Textarea
         if (textLamaInput.trim() !== "") {
             const lines = textLamaInput.split('\n');
             lines.forEach(line => {
@@ -972,11 +1144,10 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
             });
         }
 
-        // 2. Baca Data Lama dari File Excel (jika ada)
         if (fileLamaInput.files.length > 0) {
             const dataLama = await readExcel(fileLamaInput.files[0]);
             dataLama.forEach(row => {
-                const noOrder = bersihkanOrder(row[0]); // Kolom A
+                const noOrder = bersihkanOrder(row[0]);
                 if (noOrder) dictLama.add(noOrder);
             });
         }
@@ -987,7 +1158,6 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
             }
         }
 
-        // 3. Baca Data TikTok Baru
         const dataBaru = await readExcel(fileBaruInput.files[0]);
         const dictOrderTikTok = new Set();
         processedData = [];
@@ -996,22 +1166,18 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
         let sudahInfo = 0;
         let belumInfo = 0;
 
-        // Iterasi mulai dari baris 3 (Indeks 2)
         for (let i = 2; i < dataBaru.length; i++) {
             const row = dataBaru[i];
             if (!row) continue;
 
             if (String(row[1] || '').trim() !== 'Perlu dikirim') continue;
 
-            const noOrder = bersihkanOrder(row[0]); // Kolom A
+            const noOrder = bersihkanOrder(row[0]);
 
             if (noOrder && !dictOrderTikTok.has(noOrder)) {
                 dictOrderTikTok.add(noOrder);
 
-                // Kolom AD = Indeks 29 (Created Time / Waktu Dibuat)
                 let waktuDibuat = row[29] ? String(row[29]).trim() : "-";
-
-                // Kolom AM = Indeks 38 (Nama Cabang / Warehouse)
                 let namaCabang = normalizeTikTokBranchName(row[38]);
                 if (!namaCabang) namaCabang = "(TANPA CABANG)";
 
@@ -1032,7 +1198,6 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
             }
         }
 
-        // 4. Update UI Dashboard & Tabel
         document.getElementById('statTotal').innerText = totalOrder.toLocaleString();
         document.getElementById('statSudah').innerText = sudahInfo.toLocaleString();
         document.getElementById('statBelum').innerText = belumInfo.toLocaleString();
@@ -1041,7 +1206,6 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
         document.getElementById('resultPanel').classList.remove('hidden');
     }
 
-    // Helper membaca file Excel menggunakan FileReader & SheetJS
     function readExcel(file) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -1130,10 +1294,6 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
 
     function applyFilters() {
         renderTable(getFilteredData());
-    }
-
-    function filterTabel() {
-        applyFilters();
     }
 
     function resetFilters() {
@@ -1284,7 +1444,7 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
             if (!ws[cellAddress]) continue;
 
             ws[cellAddress].s = {
-                fill: { fgColor: { rgb: "4FACFE" } },
+                fill: { fgColor: { rgb: "38BDF8" } },
                 font: { bold: true, color: { rgb: "000000" }, name: "Calibri", sz: 11 },
                 alignment: { horizontal: "center", vertical: "center" }
             };
@@ -1317,47 +1477,204 @@ tbody tr {transition:background .18s ease;} tbody tr:hover {background:rgba(49,1
     }
 </script>
 
-
-<!-- Pengaturan tampilan sama dengan Shopee.html; terpisah dari logika cek order -->
+<!-- Pengaturan Tampilan -->
 <button class="settings-trigger" id="settingsTrigger" type="button" aria-label="Pengaturan tampilan" aria-expanded="false" title="Pengaturan Tampilan">⚙</button>
 <div class="settings-panel" id="settingsPanel" aria-label="Pengaturan tampilan">
- <div class="settings-header"><h3>Pengaturan Tampilan</h3><button class="settings-close" id="settingsClose" type="button" aria-label="Tutup">&times;</button></div>
- <div class="setting-section"><label class="setting-label">Warna Animasi Huruf Y</label><div class="setting-options">
-  <button type="button" class="setting-option" data-color="blue"><span style="color:#60a5fa">●</span> Electric Blue</button>
-  <button type="button" class="setting-option" data-color="tri"><span style="color:#22c55e">●</span> Tri-Warna</button>
- </div><p class="setting-description">Pilih gradasi cahaya background dan garis Y.</p></div>
- <div class="setting-section"><label class="setting-label">Kecepatan Animasi</label><div class="setting-options">
-  <button type="button" class="setting-option" data-speed="normal">Normal</button><button type="button" class="setting-option" data-speed="fast">Cepat</button><button type="button" class="setting-option" data-speed="pause">Jeda</button>
- </div></div>
- <div class="setting-section"><label class="setting-label">Panel Data</label><div class="setting-options"><button type="button" class="setting-option selected" disabled>Dark Glass</button></div><p class="setting-description">Konsep gelap permanen. Isi dan data aplikasi tetap sama.</p></div>
- <div class="settings-actions"><button class="settings-save" id="settingsSave" type="button">Simpan Pengaturan</button><button class="settings-cancel" id="settingsCancel" type="button">Batal</button></div>
- <p class="settings-status" id="settingsStatus">Pengaturan tersimpan akan tetap aktif.</p>
+    <div class="settings-header">
+        <h3>Pengaturan Tampilan</h3>
+        <button class="settings-close" id="settingsClose" type="button" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="setting-section">
+        <label class="setting-label">Warna Animasi Huruf Y</label>
+        <div class="setting-options">
+            <button type="button" class="setting-option" data-color="blue"><span style="color:#60a5fa">●</span> Electric Blue</button>
+            <button type="button" class="setting-option" data-color="tri"><span style="color:#22c55e">●</span> Tri-Warna</button>
+        </div>
+        <p class="setting-description">Pilih gradasi cahaya background dan garis Y.</p>
+    </div>
+    <div class="setting-section">
+        <label class="setting-label">Kecepatan Animasi</label>
+        <div class="setting-options">
+            <button type="button" class="setting-option" data-speed="normal">Normal</button>
+            <button type="button" class="setting-option" data-speed="fast">Cepat</button>
+            <button type="button" class="setting-option" data-speed="pause">Jeda</button>
+        </div>
+    </div>
+    <div class="setting-section">
+        <label class="setting-label">Panel Data</label>
+        <div class="setting-options">
+            <button type="button" class="setting-option selected" disabled>Dark Glass</button>
+        </div>
+        <p class="setting-description">Konsep gelap permanen. Isi dan data aplikasi tetap sama.</p>
+    </div>
+    <div class="settings-actions">
+        <button class="settings-save" id="settingsSave" type="button">Simpan Pengaturan</button>
+        <button class="settings-cancel" id="settingsCancel" type="button">Batal</button>
+    </div>
+    <p class="settings-status" id="settingsStatus">Pengaturan tersimpan akan tetap aktif.</p>
 </div>
+
 <script>
-/* Pengaturan visual dashboard — tidak mengubah pemrosesan data TikTok */
 (() => {
- const beamPath=document.getElementById('yogya-y-beam'),glowPath=document.getElementById('yogya-y-glow'),ghostPath=document.getElementById('yogya-y-ghost'),headDot=document.getElementById('yogya-y-dot');
- const panel=document.getElementById('settingsPanel'),trigger=document.getElementById('settingsTrigger'),status=document.getElementById('settingsStatus');
- const storageKey='yogyaDashboardVisualSettings',defaults={color:'blue',speed:'normal'};
- let saved={...defaults},draft={...defaults},progress=0,lastTime=null,speedMultiplier=1;
- const totalLength=beamPath.getTotalLength(),trailLength=totalLength*.42,gapLength=totalLength-trailLength;
- [beamPath,glowPath].forEach(el=>{el.style.strokeDasharray=`${trailLength} ${gapLength}`;el.style.strokeDashoffset='0';});
- function animate(timestamp){if(lastTime===null)lastTime=timestamp;const delta=(timestamp-lastTime)/1000;lastTime=timestamp;if(speedMultiplier>0){progress=(progress+delta/(6.5/speedMultiplier))%1;const distance=progress*totalLength,offset=-(distance-trailLength);beamPath.style.strokeDashoffset=offset;glowPath.style.strokeDashoffset=offset;const point=beamPath.getPointAtLength(distance);headDot.setAttribute('cx',point.x.toFixed(2));headDot.setAttribute('cy',point.y.toFixed(2));}requestAnimationFrame(animate);}
- function applyColor(mode){const tri=mode==='tri',gradient=tri?'url(#gradYogyaTri)':'url(#gradElectricBlue)';document.body.classList.toggle('mode-yogya-tri',tri);beamPath.setAttribute('stroke',gradient);glowPath.setAttribute('stroke',gradient);ghostPath.setAttribute('stroke',tri?'rgba(250,204,21,.16)':'rgba(96,165,250,.16)');headDot.setAttribute('fill',tri?'#fef08a':'#e0f2fe');}
- function applySpeed(mode){if(mode==='normal'){speedMultiplier=1;document.body.style.setProperty('--bg-speed','14s');document.body.classList.remove('anim-paused');}else if(mode==='fast'){speedMultiplier=2.4;document.body.style.setProperty('--bg-speed','6s');document.body.classList.remove('anim-paused');}else{speedMultiplier=0;document.body.classList.add('anim-paused');}}
- function apply(settings){applyColor(settings.color);applySpeed(settings.speed);}
- function updateButtons(){document.querySelectorAll('[data-color]').forEach(b=>{const active=b.dataset.color===draft.color;b.classList.toggle('selected',active);b.classList.toggle('tri',active&&draft.color==='tri');b.setAttribute('aria-pressed',String(active));});document.querySelectorAll('[data-speed]').forEach(b=>{const active=b.dataset.speed===draft.speed;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));});}
- try{const stored=JSON.parse(localStorage.getItem(storageKey)||'null');if(stored&&['blue','tri'].includes(stored.color)&&['normal','fast','pause'].includes(stored.speed))saved={color:stored.color,speed:stored.speed};}catch(error){console.warn('Pengaturan visual tidak dapat dibaca:',error);}
- draft={...saved};apply(saved);updateButtons();requestAnimationFrame(animate);
- document.querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>{draft.color=b.dataset.color;updateButtons();status.textContent='Pilihan belum diterapkan. Tekan Simpan Pengaturan.';status.classList.remove('saved');}));
- document.querySelectorAll('[data-speed]').forEach(b=>b.addEventListener('click',()=>{draft.speed=b.dataset.speed;updateButtons();status.textContent='Pilihan belum diterapkan. Tekan Simpan Pengaturan.';status.classList.remove('saved');}));
- function closePanel(){panel.classList.remove('open');trigger.setAttribute('aria-expanded','false');}
- trigger.addEventListener('click',()=>{if(panel.classList.contains('open'))closePanel();else{draft={...saved};updateButtons();panel.classList.add('open');trigger.setAttribute('aria-expanded','true');}});
- document.getElementById('settingsClose').addEventListener('click',closePanel);
- document.getElementById('settingsCancel').addEventListener('click',()=>{draft={...saved};updateButtons();closePanel();});
- document.getElementById('settingsSave').addEventListener('click',()=>{try{localStorage.setItem(storageKey,JSON.stringify(draft));saved={...draft};apply(saved);status.textContent='✓ Pengaturan berhasil disimpan dan dikunci.';status.classList.add('saved');updateButtons();closePanel();}catch(error){status.textContent='Gagal menyimpan. Periksa pengaturan browser.';status.classList.remove('saved');}});
- document.addEventListener('click',event=>{if(!panel.contains(event.target)&&!trigger.contains(event.target))closePanel();});
- document.addEventListener('keydown',event=>{if(event.key==='Escape')closePanel();});
+    const beamPath = document.getElementById('yogya-y-beam'),
+          glowPath = document.getElementById('yogya-y-glow'),
+          ghostPath = document.getElementById('yogya-y-ghost'),
+          headDot = document.getElementById('yogya-y-dot');
+    const panel = document.getElementById('settingsPanel'),
+          trigger = document.getElementById('settingsTrigger'),
+          status = document.getElementById('settingsStatus');
+    const storageKey = 'yogyaDashboardVisualSettings',
+          defaults = { color: 'blue', speed: 'normal' };
+
+    let saved = { ...defaults },
+        draft = { ...defaults },
+        progress = 0,
+        lastTime = null,
+        speedMultiplier = 1;
+
+    const totalLength = beamPath.getTotalLength(),
+          trailLength = totalLength * 0.42,
+          gapLength = totalLength - trailLength;
+
+    [beamPath, glowPath].forEach(el => {
+        el.style.strokeDasharray = `${trailLength} ${gapLength}`;
+        el.style.strokeDashoffset = '0';
+    });
+
+    function animate(timestamp) {
+        if (lastTime === null) lastTime = timestamp;
+        const delta = (timestamp - lastTime) / 1000;
+        lastTime = timestamp;
+
+        if (speedMultiplier > 0) {
+            progress = (progress + delta / (6.5 / speedMultiplier)) % 1;
+            const distance = progress * totalLength,
+                  offset = -(distance - trailLength);
+            beamPath.style.strokeDashoffset = offset;
+            glowPath.style.strokeDashoffset = offset;
+            const point = beamPath.getPointAtLength(distance);
+            headDot.setAttribute('cx', point.x.toFixed(2));
+            headDot.setAttribute('cy', point.y.toFixed(2));
+        }
+        requestAnimationFrame(animate);
+    }
+
+    function applyColor(mode) {
+        const tri = mode === 'tri',
+              gradient = tri ? 'url(#gradYogyaTri)' : 'url(#gradElectricBlue)';
+        document.body.classList.toggle('mode-yogya-tri', tri);
+        beamPath.setAttribute('stroke', gradient);
+        glowPath.setAttribute('stroke', gradient);
+        ghostPath.setAttribute('stroke', tri ? 'rgba(250,204,21,.22)' : 'rgba(96,165,250,.18)');
+        headDot.setAttribute('fill', tri ? '#fef08a' : '#e0f2fe');
+    }
+
+    function applySpeed(mode) {
+        if (mode === 'normal') {
+            speedMultiplier = 1;
+            document.body.style.setProperty('--bg-speed', '14s');
+            document.body.classList.remove('anim-paused');
+        } else if (mode === 'fast') {
+            speedMultiplier = 2.4;
+            document.body.style.setProperty('--bg-speed', '6s');
+            document.body.classList.remove('anim-paused');
+        } else {
+            speedMultiplier = 0;
+            document.body.classList.add('anim-paused');
+        }
+    }
+
+    function apply(settings) {
+        applyColor(settings.color);
+        applySpeed(settings.speed);
+    }
+
+    function updateButtons() {
+        document.querySelectorAll('[data-color]').forEach(b => {
+            const active = b.dataset.color === draft.color;
+            b.classList.toggle('selected', active);
+            b.classList.toggle('tri', active && draft.color === 'tri');
+            b.setAttribute('aria-pressed', String(active));
+        });
+        document.querySelectorAll('[data-speed]').forEach(b => {
+            const active = b.dataset.speed === draft.speed;
+            b.classList.toggle('selected', active);
+            b.setAttribute('aria-pressed', String(active));
+        });
+    }
+
+    try {
+        const stored = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        if (stored && ['blue', 'tri'].includes(stored.color) && ['normal', 'fast', 'pause'].includes(stored.speed)) {
+            saved = { color: stored.color, speed: stored.speed };
+        }
+    } catch (error) {
+        console.warn('Pengaturan visual tidak dapat dibaca:', error);
+    }
+
+    draft = { ...saved };
+    apply(saved);
+    updateButtons();
+    requestAnimationFrame(animate);
+
+    document.querySelectorAll('[data-color]').forEach(b => b.addEventListener('click', () => {
+        draft.color = b.dataset.color;
+        updateButtons();
+        status.textContent = 'Pilihan belum diterapkan. Tekan Simpan Pengaturan.';
+        status.classList.remove('saved');
+    }));
+
+    document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => {
+        draft.speed = b.dataset.speed;
+        updateButtons();
+        status.textContent = 'Pilihan belum diterapkan. Tekan Simpan Pengaturan.';
+        status.classList.remove('saved');
+    }));
+
+    function closePanel() {
+        panel.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    trigger.addEventListener('click', () => {
+        if (panel.classList.contains('open')) closePanel();
+        else {
+            draft = { ...saved };
+            updateButtons();
+            panel.classList.add('open');
+            trigger.setAttribute('aria-expanded', 'true');
+        }
+    });
+
+    document.getElementById('settingsClose').addEventListener('click', closePanel);
+    document.getElementById('settingsCancel').addEventListener('click', () => {
+        draft = { ...saved };
+        updateButtons();
+        closePanel();
+    });
+
+    document.getElementById('settingsSave').addEventListener('click', () => {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(draft));
+            saved = { ...draft };
+            apply(saved);
+            status.textContent = '✓ Pengaturan berhasil disimpan dan dikunci.';
+            status.classList.add('saved');
+            updateButtons();
+            closePanel();
+        } catch (error) {
+            status.textContent = 'Gagal menyimpan. Periksa pengaturan browser.';
+            status.classList.remove('saved');
+        }
+    });
+
+    document.addEventListener('click', event => {
+        if (!panel.contains(event.target) && !trigger.contains(event.target)) closePanel();
+    });
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closePanel();
+    });
 })();
 </script>
 
