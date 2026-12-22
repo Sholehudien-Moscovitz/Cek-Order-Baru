@@ -19,13 +19,6 @@
             --success: #10b981;
             --warning: #f59e0b;
             --bg-speed: 14s;
-            --logo-grad: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(96, 165, 250, 0.18), rgba(129, 140, 248, 0.35));
-            --logo-sweep: conic-gradient(from 0deg, rgba(56, 189, 248, 0), rgba(56, 189, 248, 0.65), rgba(129, 140, 248, 0.55), rgba(56, 189, 248, 0));
-        }
-
-        body.mode-yogya-tri {
-            --logo-grad: linear-gradient(135deg, rgba(34, 197, 94, 0.34), rgba(250, 204, 21, 0.32), rgba(255, 102, 0, 0.38));
-            --logo-sweep: conic-gradient(from 0deg, rgba(34, 197, 94, 0), rgba(34, 197, 94, 0.62), rgba(250, 204, 21, 0.72), rgba(255, 102, 0, 0.65), rgba(34, 197, 94, 0));
         }
 
         html {
@@ -110,7 +103,7 @@
             background: radial-gradient(circle, rgba(22, 163, 74, 0.28), transparent 70%);
         }
 
-        /* Backdrop Logo PNG + Animasi Gradasi Aktif */
+        /* Backdrop logo Y neon, disamakan dengan shopee.html */
         .y-beam-backdrop {
             position: fixed;
             inset: 0;
@@ -122,75 +115,15 @@
             overflow: hidden;
         }
 
-       .y-logo-stage {
-        position: relative;
-        width: min(72vw, 500px);
-        aspect-ratio: 1 / 1;
-        display: grid;
-        place-items: center;
-        animation: yLogoPulse var(--bg-speed) ease-in-out infinite;
+        .y-beam-svg {
+            width: min(94vw, 760px);
+            height: min(94vh, 760px);
+            overflow: visible;
+            filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.28));
         }
 
-       .y-logo-asli {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        opacity: 0.36;
-        mix-blend-mode: screen;
-        filter: drop-shadow(0 0 26px rgba(56, 189, 248, 0.32));
-        transition: opacity 0.3s ease, filter 0.3s ease;
-        }
-
-        .y-logo-grad-wash {
-        position: absolute;
-        inset: 6%;
-        border-radius: 36%;
-        background: var(--logo-grad);
-        background-size: 220% 220%;
-        mix-blend-mode: color-dodge;
-        opacity: 0.42;
-        filter: blur(22px);
-        animation: yGradShift calc(var(--bg-speed) * 0.75) ease-in-out infinite;
-        }
-
-        .y-logo-grad-sweep {
-        position: absolute;
-        inset: 2%;
-        border-radius: 42%;
-        background: var(--logo-sweep);
-        mix-blend-mode: screen;
-        opacity: 0.32;
-        filter: blur(18px);
-        -webkit-mask-image: radial-gradient(circle, transparent 42%, #000 66%, transparent 88%);
-        mask-image: radial-gradient(circle, transparent 42%, #000 66%, transparent 88%);
-        animation: ySweepSpin calc(var(--bg-speed) * 0.85) linear infinite;
-        }
-
-        body.mode-yogya-tri .y-logo-asli {
-            opacity: 0.48;
-            filter: drop-shadow(0 0 32px rgba(250, 204, 21, 0.32));
-        }
-
-        body.anim-paused .y-logo-stage,
-        body.anim-paused .y-logo-grad-wash,
-        body.anim-paused .y-logo-grad-sweep {
-            animation-play-state: paused;
-        }
-
-        @keyframes yLogoPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.035); }
-        }
-
-        @keyframes yGradShift {
-            0% { background-position: 0% 50%; opacity: 0.3; }
-            50% { background-position: 100% 50%; opacity: 0.56; }
-            100% { background-position: 0% 50%; opacity: 0.3; }
-        }
-
-        @keyframes ySweepSpin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+        body.mode-yogya-tri .y-beam-svg {
+            filter: drop-shadow(0 0 20px rgba(250, 204, 21, 0.24));
         }
 
         .container {
@@ -476,7 +409,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            body, .orb, .settings-panel, .y-logo-stage, .y-logo-grad-wash, .y-logo-grad-sweep {
+            body, .orb, .settings-panel {
                 animation: none;
                 transition: none;
             }
@@ -491,11 +424,25 @@
 </div>
 
 <div class="y-beam-backdrop" aria-hidden="true">
-    <div class="y-logo-stage">
-        <img src="./Logo.png" alt="" class="y-logo-asli">
-        <div class="y-logo-grad-wash"></div>
-        <div class="y-logo-grad-sweep"></div>
-    </div>
+<svg class="y-beam-svg" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+    <linearGradient id="gradElectricBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="gradYogyaTri" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#facc15"/><stop offset="50%" stop-color="#22c55e"/><stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="5.5" result="blur1"/>
+        <feGaussianBlur stdDeviation="12" result="blur2"/>
+        <feMerge><feMergeNode in="blur2"/><feMergeNode in="blur1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+</defs>
+<path id="yogya-y-ghost" d="M300 232 L402 102 C414 87 434 85 450 95 L486 118 C502 128 506 149 494 164 L346 346 L346 502 C346 521 331 536 312 536 L288 536 C269 536 254 521 254 502 L254 346 L106 164 C94 149 98 128 114 118 L150 95 C166 85 186 87 198 102 Z" stroke="rgba(96,165,250,.16)" stroke-width="2.5" stroke-linejoin="round"/>
+<path id="yogya-y-glow" d="M300 232 L402 102 C414 87 434 85 450 95 L486 118 C502 128 506 149 494 164 L346 346 L346 502 C346 521 331 536 312 536 L288 536 C269 536 254 521 254 502 L254 346 L106 164 C94 149 98 128 114 118 L150 95 C166 85 186 87 198 102 Z" stroke="url(#gradElectricBlue)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".45" filter="url(#neonGlow)"/>
+<path id="yogya-y-beam" d="M300 232 L402 102 C414 87 434 85 450 95 L486 118 C502 128 506 149 494 164 L346 346 L346 502 C346 521 331 536 312 536 L288 536 C269 536 254 521 254 502 L254 346 L106 164 C94 149 98 128 114 118 L150 95 C166 85 186 87 198 102 Z" stroke="url(#gradElectricBlue)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonGlow)"/>
+<circle id="yogya-y-dot" cx="300" cy="232" r="5.5" fill="#e0f2fe" filter="url(#neonGlow)"/>
+</svg>
 </div>
 
 <div class="container">
@@ -1122,6 +1069,10 @@
 
 <script>
 (() => {
+    const beamPath = document.getElementById('yogya-y-beam');
+    const glowPath = document.getElementById('yogya-y-glow');
+    const ghostPath = document.getElementById('yogya-y-ghost');
+    const headDot = document.getElementById('yogya-y-dot');
     const panel = document.getElementById('settingsPanel');
     const trigger = document.getElementById('settingsTrigger');
     const status = document.getElementById('settingsStatus');
@@ -1130,19 +1081,57 @@
 
     let saved = { ...defaults };
     let draft = { ...defaults };
+    let progress = 0;
+    let lastTime = null;
+    let speedMultiplier = 1;
+    const totalLength = beamPath.getTotalLength();
+    const trailLength = totalLength * 0.42;
+    const gapLength = totalLength - trailLength;
+
+    [beamPath, glowPath].forEach(el => {
+        el.style.strokeDasharray = `${trailLength} ${gapLength}`;
+        el.style.strokeDashoffset = '0';
+    });
+
+    function animate(timestamp) {
+        if (lastTime === null) lastTime = timestamp;
+        const delta = (timestamp - lastTime) / 1000;
+        lastTime = timestamp;
+
+        if (speedMultiplier > 0) {
+            progress = (progress + delta / (6.5 / speedMultiplier)) % 1;
+            const distance = progress * totalLength;
+            const offset = -(distance - trailLength);
+            beamPath.style.strokeDashoffset = offset;
+            glowPath.style.strokeDashoffset = offset;
+            const point = beamPath.getPointAtLength(distance);
+            headDot.setAttribute('cx', point.x.toFixed(2));
+            headDot.setAttribute('cy', point.y.toFixed(2));
+        }
+        requestAnimationFrame(animate);
+    }
 
     function applyColor(mode) {
-        document.body.classList.toggle('mode-yogya-tri', mode === 'tri');
+        const tri = mode === 'tri';
+        document.body.classList.toggle('mode-yogya-tri', tri);
+        const gradient = tri ? 'url(#gradYogyaTri)' : 'url(#gradElectricBlue)';
+        beamPath.setAttribute('stroke', gradient);
+        glowPath.setAttribute('stroke', gradient);
+        ghostPath.setAttribute('stroke', tri ? 'rgba(250,204,21,.16)' : 'rgba(96,165,250,.16)');
+        headDot.setAttribute('fill', tri ? '#fef08a' : '#e0f2fe');
     }
 
     function applySpeed(mode) {
         if (mode === 'normal') {
+            speedMultiplier = 1;
             document.body.style.setProperty('--bg-speed', '14s');
             document.body.classList.remove('anim-paused');
         } else if (mode === 'fast') {
+            speedMultiplier = 2.4;
             document.body.style.setProperty('--bg-speed', '6s');
             document.body.classList.remove('anim-paused');
         } else {
+            speedMultiplier = 0;
             document.body.classList.add('anim-paused');
         }
     }
@@ -1178,6 +1167,7 @@
     draft = { ...saved };
     apply(saved);
     updateButtons();
+    requestAnimationFrame(animate);
 
     document.querySelectorAll('[data-color]').forEach(button => {
         button.addEventListener('click', () => {
