@@ -1547,24 +1547,31 @@
         el.style.strokeDasharray = `${trailLength} ${gapLength}`;
         el.style.strokeDashoffset = '0';
     });
+    const haloDot = document.getElementById('yogya-y-halo');
 
     function animate(timestamp) {
-        if (lastTime === null) lastTime = timestamp;
-        const delta = (timestamp - lastTime) / 1000;
-        lastTime = timestamp;
+    if (lastTime === null) lastTime = timestamp;
+    const delta = Math.min((timestamp - lastTime) / 1000, 0.1);
+    lastTime = timestamp;
 
-        if (speedMultiplier > 0) {
-            progress = (progress + delta / (6.5 / speedMultiplier)) % 1;
-            const distance = progress * totalLength,
-                  offset = -(distance - trailLength);
-            beamPath.style.strokeDashoffset = offset;
-            glowPath.style.strokeDashoffset = offset;
-            const point = beamPath.getPointAtLength(distance);
-            headDot.setAttribute('cx', point.x.toFixed(2));
-            headDot.setAttribute('cy', point.y.toFixed(2));
+    if (speedMultiplier > 0) {
+        progress = (progress + delta / (6.5 / speedMultiplier)) % 1;
+        const distance = progress * totalLength,
+              offset = -(distance - trailLength);
+        beamPath.style.strokeDashoffset = offset;
+        glowPath.style.strokeDashoffset = offset;
+        const point = beamPath.getPointAtLength(distance);
+        const cx = point.x.toFixed(2);
+        const cy = point.y.toFixed(2);
+        headDot.setAttribute('cx', cx);
+        headDot.setAttribute('cy', cy);
+        if (haloDot) {
+            haloDot.setAttribute('cx', cx);
+            haloDot.setAttribute('cy', cy);
         }
-        requestAnimationFrame(animate);
     }
+    requestAnimationFrame(animate);
+}
 
     function applyColor(mode) {
         const tri = mode === 'tri',
