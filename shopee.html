@@ -1042,8 +1042,10 @@ input[type="file"], input[type="text"], textarea, select {
     function renderCancelledOrders() {
         const tbody = document.getElementById('cancelTableBody');
         tbody.replaceChildren();
+        const cancelledCount = cancelledOrdersData.filter(order => isShopeeCancelledStatus(order.shopeeStatus)).length;
+        const deliveryCount = cancelledOrdersData.filter(order => isShopeeDeliveryStatus(order.shopeeStatus)).length;
         document.getElementById('cancelResultSummary').textContent =
-            `Ditemukan ${cancelledOrdersData.length.toLocaleString()} order batal atau berstatus pengiriman Shopee yang cocok dengan data OMS.`;
+            `Order batal: ${cancelledCount.toLocaleString()}. Order sedang dikirim/selesai: ${deliveryCount.toLocaleString()} (cocok dengan data OMS).`;
 
         if (!cancelledOrdersData.length) {
             const row = tbody.insertRow();

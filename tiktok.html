@@ -804,8 +804,10 @@
     function renderCancelledOrders() {
         const tbody = document.getElementById('cancelTableBody');
         tbody.replaceChildren();
+        const cancelledCount = cancelledOrdersData.filter(order => isTikTokCancelledStatus(order.tiktokStatus)).length;
+        const deliveryCount = cancelledOrdersData.filter(order => isTikTokDeliveryStatus(order.tiktokStatus)).length;
         document.getElementById('cancelResultSummary').textContent =
-            `Ditemukan ${cancelledOrdersData.length.toLocaleString()} order batal atau berstatus pengiriman TikTok yang tercatat di data OMS.`;
+            `Order batal: ${cancelledCount.toLocaleString()}. Order sedang dikirim/selesai: ${deliveryCount.toLocaleString()} (tercatat di data OMS).`;
 
         if (!cancelledOrdersData.length) {
             const row = tbody.insertRow();
