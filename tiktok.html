@@ -633,9 +633,12 @@
         function buildOmsGroups(groupOrders) {
             const groups = new Map();
             groupOrders.forEach(order => {
-                const omsStatus = String(order.omsStatus || '-').trim();
-                if (!groups.has(omsStatus)) groups.set(omsStatus, []);
-                groups.get(omsStatus).push(order);
+                const omsStatuses = order.omsStatuses?.length ? order.omsStatuses : [order.omsStatus || '-'];
+                omsStatuses.forEach(status => {
+                    const omsStatus = String(status).trim() || '-';
+                    if (!groups.has(omsStatus)) groups.set(omsStatus, []);
+                    groups.get(omsStatus).push(order);
+                });
             });
 
             return [...groups.entries()].flatMap(([omsStatus, groupedOrders]) => [
@@ -765,6 +768,7 @@
                         ...order,
                         deliveredDate: delivered?.date || '-',
                         deliveredTime: delivered?.time || '-',
+                        omsStatuses: [...statuses],
                         omsStatus: [...statuses].join('; ')
                     };
                 });
