@@ -646,7 +646,7 @@
                 ...groupedOrders.flatMap(order => [
                     order.noOrder,
                     ...(isTikTokCancelledStatus(order.tiktokStatus)
-                        ? ['Alasan Batal :', order.cancelReason || '-']
+                        ? [`Alasan Batal : ${order.cancelReason || '-'}`]
                         : [])
                 ])
             ]);
