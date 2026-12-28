@@ -626,6 +626,44 @@
         statusMap.get(orderNumber).add(status);
     }
 
+    function createTikTokCancellationMessageLines(orders) {
+        const pickingOrders = orders.filter(order => order.omsStatus.split('; ').includes('Picking'));
+        const cancelledPickingOrders = pickingOrders.filter(order => isTikTokCancelledStatus(order.tiktokStatus));
+        const deliveryPickingOrders = pickingOrders.filter(order => isTikTokDeliveryStatus(order.tiktokStatus));
+        const lines = [
+            'Pagi pak/bu, berikut info order tiktokped status dibatalkan :',
+            `* OMS PICKING ${cancelledPickingOrders.length} Order`
+        ];
+
+        cancelledPickingOrders.forEach(order => {
+            lines.push(order.noOrder, 'Alasan Batal :', order.cancelReason || '-');
+        });
+
+        lines.push(
+            '',
+            'Status Sedang Dikirim & Selesai ( Proses OMS sampai Delivered )',
+            `* OMS PICKING ${deliveryPickingOrders.length} Order`
+        );
+        deliveryPickingOrders.forEach(order => lines.push(order.noOrder));
+        lines.push('', 'Untuk status batal OMS nya di tarik kembali ya, terimakasih🙏🏻');
+        return lines;
+    }
+
+    function createUniqueTikTokSheetName(name, usedNames) {
+        const baseName = String(name || 'CABANG')
+            .replace(/[\\/?*:[\]]/g, ' ')
+            .trim()
+            .slice(0, 31) || 'CABANG';
+        let sheetName = baseName;
+        let suffix = 2;
+        while (usedNames.has(sheetName.toLowerCase())) {
+            const suffixText = ` (${suffix++})`;
+            sheetName = `${baseName.slice(0, 31 - suffixText.length)}${suffixText}`;
+        }
+        usedNames.add(sheetName.toLowerCase());
+        return sheetName;
+    }
+
     async function prosesCekOrderBatal() {
         const tiktokFile = document.getElementById('cancelTikTokFile').files[0];
         const deliveredFile = document.getElementById('cancelDeliveredFile').files[0];
@@ -778,31 +816,61 @@
 
     function exportOrderBatalToExcel() {
         if (!cancelledOrdersData.length) return alert('Tidak ada hasil order batal untuk diekspor.');
-        const rows = [
-            ['NO. ORDER', 'DELIVERED DATE', 'DELIVERED TIME', 'STATUS OMS', 'STATUS TIKTOK', 'CANCEL REASON', 'NAMA GUDANG'],
-            ...cancelledOrdersData.map(o => [o.noOrder, o.deliveredDate, o.deliveredTime, o.omsStatus, o.tiktokStatus, o.cancelReason || '-', o.warehouseName || '-'])
-        ];
-        const worksheet = XLSX.utils.aoa_to_sheet(rows);
-        const headerRange = XLSX.utils.decode_range(worksheet['!ref']);
-        for (let c = headerRange.s.c; c <= headerRange.e.c; c++) {
-            const addr = XLSX.utils.encode_cell({ r: 0, c });
-            if (worksheet[addr]) {
-                worksheet[addr].s = {
-                    fill: { fgColor: { rgb: '38BDF8' } },
-                    font: { bold: true, color: { rgb: '000000' }, name: 'Calibri', sz: 11 },
-                    alignment: { horizontal: 'center', vertical: 'center' }
-                };
-            }
-        }
-        worksheet['!cols'] = [{ wch: 24 }, { wch: 18 }, { wch: 18 }, { wch: 40 }, { wch: 20 }, { wch: 40 }, { wch: 28 }];
-        for (let i = 1; i < rows.length; i++) {
-            const addr = XLSX.utils.encode_cell({ r: i, c: 0 });
-            if (worksheet[addr]) worksheet[addr].z = '@';
-            const statusAddr = XLSX.utils.encode_cell({ r: i, c: 4 });
-            if (worksheet[statusAddr] && isTikTokDeliveryStatus(rows[i][4])) worksheet[statusAddr].s = { font: { bold: true } };
-        }
         const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, 'ORDER BATAL TIKTOK');
+        const ordersByBranch = new Map();
+        cancelledOrdersData.forEach(order => {
+            const branchName = normalizeTikTokBranchName(order.warehouseName) || 'Tanpa Nama Cabang';
+            if (!ordersByBranch.has(branchName)) ordersByBranch.set(branchName, []);
+            ordersByBranch.get(branchName).push(order);
+        });
+
+        const usedSheetNames = new Set();
+        ordersByBranch.forEach((orders, branchName) => {
+            const rows = [
+                ['NO. ORDER', 'DELIVERED DATE', 'DELIVERED TIME', 'STATUS OMS', 'STATUS TIKTOK', 'CANCEL REASON', 'NAMA GUDANG'],
+                ...orders.map(o => [o.noOrder, o.deliveredDate, o.deliveredTime, o.omsStatus, o.tiktokStatus, o.cancelReason || '-', o.warehouseName || '-'])
+            ];
+            const messageLines = createTikTokCancellationMessageLines(orders);
+            const templateStartRow = rows.length + 1;
+            const worksheet = XLSX.utils.aoa_to_sheet([
+                ...rows,
+                [],
+                ...messageLines.map(line => [line])
+            ]);
+            const headerRange = XLSX.utils.decode_range(worksheet['!ref']);
+            for (let c = headerRange.s.c; c <= headerRange.e.c; c++) {
+                const addr = XLSX.utils.encode_cell({ r: 0, c });
+                if (worksheet[addr]) {
+                    worksheet[addr].s = {
+                        fill: { fgColor: { rgb: '38BDF8' } },
+                        font: { bold: true, color: { rgb: '000000' }, name: 'Calibri', sz: 11 },
+                        alignment: { horizontal: 'center', vertical: 'center' }
+                    };
+                }
+            }
+            worksheet['!cols'] = [{ wch: 24 }, { wch: 18 }, { wch: 18 }, { wch: 40 }, { wch: 20 }, { wch: 40 }, { wch: 28 }];
+            worksheet['!merges'] = worksheet['!merges'] || [];
+            for (let i = 1; i < rows.length; i++) {
+                const addr = XLSX.utils.encode_cell({ r: i, c: 0 });
+                if (worksheet[addr]) worksheet[addr].z = '@';
+                const statusAddr = XLSX.utils.encode_cell({ r: i, c: 4 });
+                if (worksheet[statusAddr] && isTikTokDeliveryStatus(rows[i][4])) worksheet[statusAddr].s = { font: { bold: true } };
+            }
+            messageLines.forEach((line, index) => {
+                const rowIndex = templateStartRow + index;
+                if (line) {
+                    worksheet['!merges'].push({ s: { r: rowIndex, c: 0 }, e: { r: rowIndex, c: 6 } });
+                    const cell = worksheet[XLSX.utils.encode_cell({ r: rowIndex, c: 0 })];
+                    if (cell) {
+                        cell.s = {
+                            alignment: { vertical: 'center', wrapText: true },
+                            font: { bold: index === 0 || line.startsWith('* OMS PICKING') }
+                        };
+                    }
+                }
+            });
+            XLSX.utils.book_append_sheet(workbook, worksheet, createUniqueTikTokSheetName(branchName, usedSheetNames));
+        });
         XLSX.writeFile(workbook, 'Hasil_Cek_Order_Batal_TikTok.xlsx');
     }
 
