@@ -1084,7 +1084,7 @@ input[type="file"], input[type="text"], textarea, select {
             return [...groups.entries()].flatMap(([omsStatus, groupedOrders]) => [
                 `* OMS ${omsStatus.toUpperCase()} ${groupedOrders.length} Order`,
                 ...groupedOrders.flatMap(order => [
-                    `${order.noOrder}\t${order.omsNumber || '-'}`,
+                    `${order.noOrder} ${order.omsNumber || '-'}`,
                     ...(isShopeeCancelledStatus(order.shopeeStatus)
                         ? ['Alasan Batal :', order.cancelReason || '-']
                         : [])
@@ -1130,7 +1130,7 @@ input[type="file"], input[type="text"], textarea, select {
         function createCancelledOrdersSheet(orders, includeTemplate) {
             const rows = rowsForOrders(orders);
             let templateTitleRow = null;
-            let templateMessageRow = null;
+            let templateMessageStartRow = null;
             if (includeTemplate) {
                 const templateOrders = orders.filter(order =>
                     isShopeeCancelledStatus(order.shopeeStatus) || isShopeeDeliveryStatus(order.shopeeStatus)
@@ -1139,29 +1139,21 @@ input[type="file"], input[type="text"], textarea, select {
                     rows.push(['']);
                     templateTitleRow = rows.length;
                     rows.push(['TEMPLATE PESAN ORDER BATAL & PENGIRIMAN']);
-                    templateMessageRow = rows.length;
-                    rows.push([buildShopeeCancelTemplate(templateOrders)]);
+                    templateMessageStartRow = rows.length;
+                    rows.push(...buildShopeeCancelTemplate(templateOrders).split('\n').map(line => [line]));
                 }
             }
 
             const worksheet = XLSX.utils.aoa_to_sheet(rows);
-            if (templateTitleRow !== null && templateMessageRow !== null) {
+            if (templateTitleRow !== null && templateMessageStartRow !== null) {
                 worksheet['!merges'] = [
-                    { s: { r: templateTitleRow, c: 0 }, e: { r: templateTitleRow, c: 7 } },
-                    { s: { r: templateMessageRow, c: 0 }, e: { r: templateMessageRow, c: 7 } }
+                    { s: { r: templateTitleRow, c: 0 }, e: { r: templateTitleRow, c: 7 } }
                 ];
                 worksheet['!rows'] = worksheet['!rows'] || [];
                 worksheet['!rows'][templateTitleRow] = { hpt: 24 };
-                const message = worksheet[XLSX.utils.encode_cell({ r: templateMessageRow, c: 0 })].v;
-                worksheet['!rows'][templateMessageRow] = {
-                    hpt: Math.min(409, Math.max(100, message.split('\n').length * 18))
-                };
                 worksheet[XLSX.utils.encode_cell({ r: templateTitleRow, c: 0 })].s = {
                     font: { bold: true },
                     alignment: { vertical: 'center' }
-                };
-                worksheet[XLSX.utils.encode_cell({ r: templateMessageRow, c: 0 })].s = {
-                    alignment: { vertical: 'top', wrapText: true }
                 };
             }
 

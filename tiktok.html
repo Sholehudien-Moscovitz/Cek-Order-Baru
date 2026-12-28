@@ -847,33 +847,25 @@
                 isTikTokCancelledStatus(order.tiktokStatus) || isTikTokDeliveryStatus(order.tiktokStatus)
             );
             let templateTitleRow = null;
-            let templateMessageRow = null;
+            let templateMessageStartRow = null;
             if (templateOrders.length) {
                 rows.push(['']);
                 templateTitleRow = rows.length;
                 rows.push(['TEMPLATE PESAN ORDER BATAL & PENGIRIMAN']);
-                templateMessageRow = rows.length;
-                rows.push([buildTikTokCancelTemplate(templateOrders)]);
+                templateMessageStartRow = rows.length;
+                rows.push(...buildTikTokCancelTemplate(templateOrders).split('\n').map(line => [line]));
             }
 
             const worksheet = XLSX.utils.aoa_to_sheet(rows);
-            if (templateTitleRow !== null && templateMessageRow !== null) {
+            if (templateTitleRow !== null && templateMessageStartRow !== null) {
                 worksheet['!merges'] = [
-                    { s: { r: templateTitleRow, c: 0 }, e: { r: templateTitleRow, c: 6 } },
-                    { s: { r: templateMessageRow, c: 0 }, e: { r: templateMessageRow, c: 6 } }
+                    { s: { r: templateTitleRow, c: 0 }, e: { r: templateTitleRow, c: 6 } }
                 ];
                 worksheet['!rows'] = worksheet['!rows'] || [];
                 worksheet['!rows'][templateTitleRow] = { hpt: 24 };
-                const message = worksheet[XLSX.utils.encode_cell({ r: templateMessageRow, c: 0 })].v;
-                worksheet['!rows'][templateMessageRow] = {
-                    hpt: Math.min(409, Math.max(100, message.split('\n').length * 18))
-                };
                 worksheet[XLSX.utils.encode_cell({ r: templateTitleRow, c: 0 })].s = {
                     font: { bold: true },
                     alignment: { vertical: 'center' }
-                };
-                worksheet[XLSX.utils.encode_cell({ r: templateMessageRow, c: 0 })].s = {
-                    alignment: { vertical: 'top', wrapText: true }
                 };
             }
             const headerRange = XLSX.utils.decode_range(worksheet['!ref']);
