@@ -629,12 +629,30 @@
         statusMap.get(orderNumber).add(status);
     }
 
+    function isTikTokOmsPicking(order) {
+        const omsStatuses = order.omsStatuses?.length
+            ? order.omsStatuses
+            : String(order.omsStatus || '-').split(';');
+        return omsStatuses.some(status => normalizeOrderStatus(status) === 'picking');
+    }
+
     function buildTikTokCancelTemplate(orders) {
         const cancellationRequestOrders = orders.filter(order => isTikTokCancellationRequestStatus(order.tiktokStatus));
         const cancelledOrders = orders.filter(order =>
             isTikTokCancelledStatus(order.tiktokStatus) && !isTikTokCancellationRequestStatus(order.tiktokStatus)
         );
         const deliveryOrders = orders.filter(order => isTikTokDeliveryStatus(order.tiktokStatus));
+
+        if (!cancelledOrders.length && !cancellationRequestOrders.length && deliveryOrders.length) {
+            const pickingOrders = deliveryOrders.filter(isTikTokOmsPicking);
+            if (pickingOrders.length === deliveryOrders.length) {
+                return [
+                    'Selamat pagi pak/bu, order tiktokped berikut sudah terkirim namun OMSnya masih menggantung di Picking, mohon bantu segera ubah sampai Delivered, terima kasih 🙏',
+                    `* PICKING ${pickingOrders.length} Order`,
+                    ...pickingOrders.map(order => order.noOrder)
+                ].join('\n');
+            }
+        }
 
         function buildOmsGroups(groupOrders, includeCancelReason = true) {
             const groups = new Map();
@@ -870,9 +888,15 @@
                     isTikTokCancelledStatus(order.tiktokStatus) || isTikTokDeliveryStatus(order.tiktokStatus)
                 );
                 if (templateOrders.length) {
+                    const hasOnlyPickingDeliveries = templateOrders.every(order =>
+                        isTikTokDeliveryStatus(order.tiktokStatus) &&
+                        isTikTokOmsPicking(order)
+                    );
                     rows.push(['']);
                     templateTitleRow = rows.length;
-                    rows.push(['TEMPLATE PESAN ORDER BATAL & PENGIRIMAN']);
+                    rows.push([hasOnlyPickingDeliveries
+                        ? 'TEMPLATE PESAN ORDER TERKIRIM (OMS PICKING)'
+                        : 'TEMPLATE PESAN ORDER BATAL & PENGIRIMAN']);
                     templateMessageStartRow = rows.length;
                     rows.push(...buildTikTokCancelTemplate(templateOrders).split('\n').map(line => [line]));
                 }
