@@ -618,6 +618,9 @@
 
     function normalizeOrderStatus(value) { return String(value ?? '').trim().toLowerCase(); }
     function isTikTokCancelledStatus(value) { return /(cancel|batal)/i.test(String(value ?? '').trim()); }
+    function isTikTokCancellationRequestStatus(value) {
+        return /(pengajuan|mengajukan).*(batal|cancel)|(batal|cancel).*(pengajuan|mengajukan)/i.test(String(value ?? '').trim());
+    }
     function isTikTokDeliveryStatus(value) { return ['dikirim', 'sedang dikirim', 'selesai'].includes(normalizeOrderStatus(value)); }
     function isTikTokCustomerGroup(value) { return ['tiktok', 'tokopedia supermarket'].includes(normalizeOrderStatus(value)); }
 
@@ -627,10 +630,13 @@
     }
 
     function buildTikTokCancelTemplate(orders) {
-        const cancelledOrders = orders.filter(order => isTikTokCancelledStatus(order.tiktokStatus));
+        const cancellationRequestOrders = orders.filter(order => isTikTokCancellationRequestStatus(order.tiktokStatus));
+        const cancelledOrders = orders.filter(order =>
+            isTikTokCancelledStatus(order.tiktokStatus) && !isTikTokCancellationRequestStatus(order.tiktokStatus)
+        );
         const deliveryOrders = orders.filter(order => isTikTokDeliveryStatus(order.tiktokStatus));
 
-        function buildOmsGroups(groupOrders) {
+        function buildOmsGroups(groupOrders, includeCancelReason = true) {
             const groups = new Map();
             groupOrders.forEach(order => {
                 const omsStatuses = order.omsStatuses?.length ? order.omsStatuses : [order.omsStatus || '-'];
@@ -645,7 +651,7 @@
                 `* OMS ${omsStatus.toUpperCase()} ${groupedOrders.length} Order`,
                 ...groupedOrders.flatMap(order => [
                     order.noOrder,
-                    ...(isTikTokCancelledStatus(order.tiktokStatus)
+                    ...(includeCancelReason && isTikTokCancelledStatus(order.tiktokStatus)
                         ? [`Alasan Batal : ${order.cancelReason || '-'}`]
                         : [])
                 ])
@@ -655,6 +661,11 @@
         return [
             'Pagi pak/bu, berikut info order tiktokped status dibatalkan :',
             ...(cancelledOrders.length ? buildOmsGroups(cancelledOrders) : []),
+            ...(cancellationRequestOrders.length ? [
+                ...(cancelledOrders.length ? [''] : []),
+                'Pengajuan Dibatalkan :',
+                ...buildOmsGroups(cancellationRequestOrders, false)
+            ] : []),
             ...(deliveryOrders.length ? [
                 '',
                 'Status Sedang Dikirim & Selesai ( Proses OMS sampai Delivered )',

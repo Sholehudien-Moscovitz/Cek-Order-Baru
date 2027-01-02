@@ -850,6 +850,10 @@ input[type="file"], input[type="text"], textarea, select {
         return /(cancel|batal)/i.test(String(value ?? '').trim());
     }
 
+    function isShopeeCancellationRequestStatus(value) {
+        return /(pengajuan|mengajukan).*(batal|cancel)|(batal|cancel).*(pengajuan|mengajukan)/i.test(String(value ?? '').trim());
+    }
+
     function isShopeeDeliveryStatus(value) {
         const status = normalizeOrderStatus(value).replace(/\s+/g, ' ');
         return ['selesai', 'sedang dikirim', 'telah dikirim'].includes(status) ||
@@ -1073,10 +1077,13 @@ input[type="file"], input[type="text"], textarea, select {
     }
 
     function buildShopeeCancelTemplate(orders) {
-        const cancelledOrders = orders.filter(order => isShopeeCancelledStatus(order.shopeeStatus));
+        const cancellationRequestOrders = orders.filter(order => isShopeeCancellationRequestStatus(order.shopeeStatus));
+        const cancelledOrders = orders.filter(order =>
+            isShopeeCancelledStatus(order.shopeeStatus) && !isShopeeCancellationRequestStatus(order.shopeeStatus)
+        );
         const deliveryOrders = orders.filter(order => isShopeeDeliveryStatus(order.shopeeStatus));
 
-        function buildOmsGroups(groupOrders) {
+        function buildOmsGroups(groupOrders, includeCancelReason = true) {
             const groups = new Map();
             groupOrders.forEach(order => {
                 const omsStatuses = order.omsStatuses?.length ? order.omsStatuses : [order.omsStatus || '-'];
@@ -1091,7 +1098,7 @@ input[type="file"], input[type="text"], textarea, select {
                 `* OMS ${omsStatus.toUpperCase()} ${groupedOrders.length} Order`,
                 ...groupedOrders.flatMap(order => [
                     `${order.noOrder} ${order.omsNumber || '-'}`,
-                    ...(isShopeeCancelledStatus(order.shopeeStatus)
+                    ...(includeCancelReason && isShopeeCancelledStatus(order.shopeeStatus)
                         ? [`Alasan Batal : ${order.cancelReason || '-'}`]
                         : [])
                 ])
@@ -1101,6 +1108,11 @@ input[type="file"], input[type="text"], textarea, select {
         return [
             'Pagi pak/bu, berikut info order shopee status dibatalkan :',
             ...(cancelledOrders.length ? buildOmsGroups(cancelledOrders) : []),
+            ...(cancellationRequestOrders.length ? [
+                ...(cancelledOrders.length ? [''] : []),
+                'Pengajuan Dibatalkan :',
+                ...buildOmsGroups(cancellationRequestOrders, false)
+            ] : []),
             ...(deliveryOrders.length ? [
                 '',
                 'Status Sedang Dikirim & Selesai ( Proses OMS sampai Delivered )',
