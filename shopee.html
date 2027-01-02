@@ -860,6 +860,16 @@ input[type="file"], input[type="text"], textarea, select {
             status.includes('pesanan diterima, namun pembeli masih dapat mengajukan pengembalian');
     }
 
+    function getShopeePendingOmsStatuses(order) {
+        const statuses = order.omsStatuses?.length
+            ? order.omsStatuses
+            : String(order.omsStatus || '-').split(';');
+        return [...new Set(statuses
+            .map(status => normalizeOrderStatus(status))
+            .filter(status => ['picking', 'packed'].includes(status))
+            .map(status => status === 'picking' ? 'Picking' : 'Packed'))];
+    }
+
     function isShopeeSupermarket(value) {
         return normalizeOrderStatus(value) === 'shopee supermarket';
     }
@@ -1083,6 +1093,24 @@ input[type="file"], input[type="text"], textarea, select {
         );
         const deliveryOrders = orders.filter(order => isShopeeDeliveryStatus(order.shopeeStatus));
 
+        if (!cancelledOrders.length && !cancellationRequestOrders.length && deliveryOrders.length) {
+            const statusGroups = new Map();
+            deliveryOrders.forEach(order => {
+                getShopeePendingOmsStatuses(order).forEach(status => {
+                    if (!statusGroups.has(status)) statusGroups.set(status, []);
+                    statusGroups.get(status).push(order);
+                });
+            });
+            if (deliveryOrders.every(order => getShopeePendingOmsStatuses(order).length)) {
+                return [...statusGroups.entries()].flatMap(([status, groupedOrders], index) => [
+                    ...(index ? [''] : []),
+                    `Selamat pagi pak/bu, order shopee berikut sudah terkirim namun OMSnya masih menggantung di ${status}, mohon bantu segera ubah sampai Delivered, terima kasih 🙏`,
+                    `* ${status.toUpperCase()} ${groupedOrders.length} Order`,
+                    ...groupedOrders.map(order => `${order.noOrder} ${order.omsNumber || '-'}`)
+                ]).join('\n');
+            }
+        }
+
         function buildOmsGroups(groupOrders, includeCancelReason = true) {
             const groups = new Map();
             groupOrders.forEach(order => {
@@ -1154,9 +1182,14 @@ input[type="file"], input[type="text"], textarea, select {
                     isShopeeCancelledStatus(order.shopeeStatus) || isShopeeDeliveryStatus(order.shopeeStatus)
                 );
                 if (templateOrders.length) {
+                    const hasOnlyPendingDeliveries = templateOrders.every(order =>
+                        isShopeeDeliveryStatus(order.shopeeStatus) && getShopeePendingOmsStatuses(order).length
+                    );
                     rows.push(['']);
                     templateTitleRow = rows.length;
-                    rows.push(['TEMPLATE PESAN ORDER BATAL & PENGIRIMAN']);
+                    rows.push([hasOnlyPendingDeliveries
+                        ? 'TEMPLATE PESAN ORDER TERKIRIM (OMS BELUM DELIVERED)'
+                        : 'TEMPLATE PESAN ORDER BATAL & PENGIRIMAN']);
                     templateMessageStartRow = rows.length;
                     rows.push(...buildShopeeCancelTemplate(templateOrders).split('\n').map(line => [line]));
                 }
